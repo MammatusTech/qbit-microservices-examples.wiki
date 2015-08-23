@@ -1,5 +1,7 @@
 QBit reactive programming with the Reactor
 
+(In progress)
+
 Reactive Microservices Background
 
 Of the key tenets of a microservices architecture is the ability to be asynchronous. This is important because you want to make the best use of your hardware. There is little point in starting up thousands of threads that are waiting on IO. Instead you can have you fewer CPU threads and use a async model. 
