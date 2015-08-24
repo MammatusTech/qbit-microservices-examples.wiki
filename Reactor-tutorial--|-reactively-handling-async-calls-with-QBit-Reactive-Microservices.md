@@ -721,3 +721,43 @@ Notice how we break the methods down and functional decompose them so that thing
 
     }
 ```
+
+## Callback builder specifying timeouts
+
+The `CallbackBuilder` allows you to specify timeouts for calls.
+
+#### Specifying timeouts per CallbackBuilder
+```java
+        final CallbackBuilder callbackBuilder = reactor.callbackBuilder()
+                .setOnTimeout(() -> {
+                    clientCallback.onError(
+                            new TimeoutException("Timeout can't add department " + departmentId));
+                }).setOnError(clientCallback::onError)
+                .setTimeoutDuration(200)
+                .setTimeoutTimeUnit(TimeUnit.MILLISECONDS);
+
+```
+
+## Working with repeating tasks
+
+```java
+
+@RequestMapping("/hr")
+public class HRService {
+    ...
+    /**
+     * Construct a new HR REST Service.
+     * @param reactor reactor
+     * @param cassandraStore async interface to DepartmentStore
+     * @param solrIndexer async interface to SOLR Service
+     */
+    public HRService(final Reactor reactor,
+                     final DepartmentRepoAsync cassandraStore,
+                     final DepartmentRepoAsync solrIndexer,
+                     final AuthService authService) {
+        ...
+        this.reactor.addRepeatingTask(1, TimeUnit.SECONDS, () -> {
+            manageCache();
+        });
+    }
+```
