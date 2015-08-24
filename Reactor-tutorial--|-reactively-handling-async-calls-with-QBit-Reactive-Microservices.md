@@ -328,7 +328,7 @@ public class Department {
 `HRServiceMain` constructs the servers and services queues and starts them up. It is the bootstrap class.
 
 
-#### HRServiceMain wires up DepartmentRepo and HRService
+## HRServiceMain wires up DepartmentRepo and HRService
 ```java
 
 /**
@@ -474,4 +474,175 @@ In addition to handling the timeout, we handle the error handler case. If we don
 
 ## Coordinating multiple calls
 
+[The code for this can be found at this branch.](https://github.com/MammatusTech/qbit-microservices-examples/tree/multi-calls).
+
+```java
+package com.mammatustech.hr;
+
+import io.advantageous.qbit.reactive.Callback;
+
+public class AuthServiceImpl implements AuthService {
+
+    public void allowedToAddDepartment(final Callback<Boolean> callback,
+                                       final String username,
+                                       final int departmentId) {
+
+...
+    }
+
+}
+
+```
+
+```java
+package com.mammatustech.hr;
+
+import io.advantageous.boon.core.Sys;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Represents a storage repo. Imagine this is talking to 
+ * Cassandra. 
+ */
+public class DepartmentCassandraRepo {
+...
+
+
+    /**
+     * Add a department.
+     * @param department department we are adding.
+     * @return true if successfully stored the department
+     */
+    public void addDepartment(final Callback<Boolean> callback, 
+                        final Department department) {
+         ...
+    }
+}
+
+```
+
+
+```java
+package com.mammatustech.hr;
+
+import io.advantageous.boon.core.Sys;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Represents a SOLR indexer. Imagine this is talking to 
+ * SOLR. 
+ */
+public class DepartmentSolrIndexer {
+...
+
+
+    /**
+     * Add a department.
+     * @param department department we are adding.
+     * @return true if successfully stored the department
+     */
+    public void addDepartment(final Callback<Boolean> callback, 
+                        final Department department) {
+         ...
+    }
+}
+
+```
+
+```java
+
+/** This is the public REST interface to the Human Resources services.
+ *
+ */
+@RequestMapping("/hr")
+public class HRService {
+
+    private final Map<Integer, Department> departmentMap = new HashMap<>();
+
+    private final Reactor reactor;
+    private final DepartmentRepoAsync solrIndexer;
+    private final DepartmentRepoAsync cassandraStore;
+    private final AuthService authService;
+
+    /**
+     * Construct a new HR REST Service.
+     * @param reactor reactor
+     * @param cassandraStore async interface to DepartmentStore
+     * @param solrIndexer async interface to SOLR Service
+     */
+    public HRService(final Reactor reactor,
+                     final DepartmentRepoAsync cassandraStore,
+                     final DepartmentRepoAsync solrIndexer,
+                     final AuthService authService) {
+        this.reactor = reactor;
+        this.reactor.addServiceToFlush(cassandraStore);
+        this.reactor.addServiceToFlush(solrIndexer);
+        this.reactor.addServiceToFlush(authService);
+        this.cassandraStore = cassandraStore;
+        this.solrIndexer = solrIndexer;
+        this.authService = authService;
+    }
+
+    /**
+     * Add a new department
+     * @param clientCallback callback
+     * @param departmentId department id
+     * @param department department
+     */
+    @RequestMapping(value = "/department/{departmentId}/", method = RequestMethod.POST)
+    public void addDepartment(final Callback<Boolean> clientCallback,
+                              @PathVariable("departmentId") Integer departmentId,
+                              final Department department,
+                              @HeaderParam(value="username", defaultValue = "noAuth")
+                                  final String userName) {
+
+        final CallbackBuilder callbackBuilder = reactor.callbackBuilder()
+                .setOnTimeout(() -> {
+                    clientCallback.onError(
+                            new TimeoutException("Timeout can't add department " + departmentId));
+                }).setOnError(clientCallback::onError);
+
+
+        authService.allowedToAddDepartment(callbackBuilder.setCallback(Boolean.class, allowed -> {
+            if (allowed) {
+                doAddDepartment(clientCallback, callbackBuilder, department);
+            } else {
+                clientCallback.onError(new SecurityException("Go away!"));
+            }
+        }).build(), userName,  departmentId);
+
+
+    }
+
+    private void doAddDepartment(final Callback<Boolean> clientCallback,
+                                 final CallbackBuilder callbackBuilder,
+                                 final Department department) {
+
+        final Callback<Boolean> callbackDeptRepo = callbackBuilder.setCallback(Boolean.class, addedDepartment -> {
+
+            departmentMap.put((int)department.getId(), department);
+            clientCallback.accept(addedDepartment);
+
+            solrIndexer.addDepartment(indexedOk -> {
+            }, department);
+        }).build();
+
+        cassandraStore.addDepartment(callbackDeptRepo, department);
+
+    }
+
+    /** Register to be notified when the service queue is idle, empty, or has hit its batch limit.
+     */
+    @QueueCallback({QueueCallbackType.EMPTY, QueueCallbackType.IDLE, QueueCallbackType.LIMIT})
+    private void process () {
+
+        /** Call the reactor to process callbacks. */
+        reactor.process();
+    }
+
+```
 
