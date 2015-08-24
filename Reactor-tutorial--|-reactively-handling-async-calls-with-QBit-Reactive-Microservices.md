@@ -476,7 +476,22 @@ In addition to handling the timeout, we handle the error handler case. If we don
 
 [The code for this can be found at this branch.](https://github.com/MammatusTech/qbit-microservices-examples/tree/multi-calls).
 
+Let's take this a step further. Let's say that instead of calling one service when `addDepartment` gets called, that we call three services: `AuthService`, `DepartmentCassandraRepo` and `DepartmentSolrIndexer`. First we want the `HRService` to call the `AuthService` to see if the user identified by `userName` is authorized to add a department. The `doAddDepartment` gets called if auth succeeds. Remember this is merely an example to show what async call coordination looks like. Then the `doAddDepartment` calls the `DepartmentCassandraRepo` repo to store the deparment and if it successful it stores the department in the department cache (`departmentMap`), notifies the `clientCallback`, and then call `DepartmentSolrIndexer`  to index the department so that it is searchable.
+
+#### AuthServiceImpl
 ```java
+ package com.mammatustech.hr;
+
+import io.advantageous.qbit.reactive.Callback;
+
+public interface AuthService {
+
+    void allowedToAddDepartment(Callback<Boolean> callback,
+                                String username,
+                                int departmentId);
+
+}
+...
 package com.mammatustech.hr;
 
 import io.advantageous.qbit.reactive.Callback;
@@ -493,7 +508,7 @@ public class AuthServiceImpl implements AuthService {
 }
 
 ```
-
+#### DepartmentCassandraRepo to store departments
 ```java
 package com.mammatustech.hr;
 
@@ -524,6 +539,7 @@ public class DepartmentCassandraRepo {
 ```
 
 
+#### DepartmentSolrIndexer to index departments
 ```java
 package com.mammatustech.hr;
 
@@ -552,7 +568,7 @@ public class DepartmentSolrIndexer {
 }
 
 ```
-
+#### HRService REST interface
 ```java
 
 /** This is the public REST interface to the Human Resources services.
@@ -561,7 +577,8 @@ public class DepartmentSolrIndexer {
 @RequestMapping("/hr")
 public class HRService {
 
-    private final Map<Integer, Department> departmentMap = new HashMap<>();
+    private final Map<Integer, Department> departmentMap = 
+                                                  new HashMap<>();
 
     private final Reactor reactor;
     private final DepartmentRepoAsync solrIndexer;
@@ -603,7 +620,8 @@ public class HRService {
         final CallbackBuilder callbackBuilder = reactor.callbackBuilder()
                 .setOnTimeout(() -> {
                     clientCallback.onError(
-                            new TimeoutException("Timeout can't add department " + departmentId));
+                            new TimeoutException("Timeout can't add department " 
+                                          + departmentId));
                 }).setOnError(clientCallback::onError);
 
 
@@ -646,3 +664,60 @@ public class HRService {
 
 ```
 
+The key to this is the shared callback builder.
+
+```java
+
+    /**
+     * Add a new department
+     * @param clientCallback callback
+     * @param departmentId department id
+     * @param department department
+     */
+    @RequestMapping(value = "/department/{departmentId}/", method = RequestMethod.POST)
+    public void addDepartment(final Callback<Boolean> clientCallback,
+                              @PathVariable("departmentId") Integer departmentId,
+                              final Department department,
+                              @HeaderParam(value="username", defaultValue = "noAuth")
+                                  final String userName) {
+
+        final CallbackBuilder callbackBuilder = reactor.callbackBuilder()
+                .setOnTimeout(() -> {
+                    clientCallback.onError(
+                            new TimeoutException("Timeout can't add department " 
+                                          + departmentId));
+                }).setOnError(clientCallback::onError);
+
+```
+
+Notice how we break the methods down and functional decompose them so that things are easier to read, witness `doAddDepartment` and how it is called.
+
+#### Breaking down callback handling
+
+```java
+        authService.allowedToAddDepartment(callbackBuilder.setCallback(Boolean.class, allowed -> {
+            if (allowed) {
+                doAddDepartment(clientCallback, callbackBuilder, department);
+            } else {
+                clientCallback.onError(new SecurityException("Go away!"));
+            }
+        }).build(), userName,  departmentId);
+...
+
+    private void doAddDepartment(final Callback<Boolean> clientCallback,
+                                 final CallbackBuilder callbackBuilder,
+                                 final Department department) {
+
+        final Callback<Boolean> callbackDeptRepo = callbackBuilder.setCallback(Boolean.class, addedDepartment -> {
+
+            departmentMap.put((int)department.getId(), department);
+            clientCallback.accept(addedDepartment);
+
+            solrIndexer.addDepartment(indexedOk -> {
+            }, department);
+        }).build();
+
+        cassandraStore.addDepartment(callbackDeptRepo, department);
+
+    }
+```
