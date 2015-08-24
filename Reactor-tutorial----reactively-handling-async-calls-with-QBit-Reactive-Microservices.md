@@ -328,7 +328,7 @@ public class Department {
 `HRServiceMain` constructs the servers and services queues and starts them up. It is the bootstrap class.
 
 
-## HRServiceMain wires up DepartmentRepo and HRService
+#### HRServiceMain wires up DepartmentRepo and HRService
 ```java
 
 /**
