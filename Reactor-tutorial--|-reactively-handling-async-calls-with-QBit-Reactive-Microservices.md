@@ -1,5 +1,16 @@
 # QBit reactive programming with the Reactor
 
+## The problem with microservices
+
+Distributed System are complex. "Microservices imply a distributed system." ([Microservices - Not A Free Lunch!](http://highscalability.com/blog/2014/4/8/microservices-not-a-free-lunch.html)) And this means to scale we need asynchronous calls. "Where before we might have had a method call acting as a subsystem boundary, we now introduce lots of remote procedure calls, REST APIs or messaging to glue components together across different processes and servers." This introduces all sorts of coordination issues. "Once we have distributed a system, we have to consider a whole host of concerns that we didn't before. Network latency, fault tolerance, message serialisation, unreliable networks, asynchronicity, versioning, varying loads within our application tiers etc." according to [Microservices - Not A Free Lunch!](http://highscalability.com/blog/2014/4/8/microservices-not-a-free-lunch.html).
+
+Coordinating asynchronous calls is difficult. "However, when things have to happen synchronously or transactionally in an inherently Asynchronous architecture, things get complex with us needing to manage correlation IDs and distributed transactions to tie various actions together." again according to according to [Microservices - Not A Free Lunch!](http://highscalability.com/blog/2014/4/8/microservices-not-a-free-lunch.html).
+
+You can't really escape asynchronous calls as synchronous calls considered harmful according to the [Microservices paper by Martin Fowler et al](http://martinfowler.com/articles/microservices.html).
+"Any time you have a number of synchronous calls between services you will encounter the multiplicative effect of downtime. Simply, this is when the downtime of your system becomes the product of the downtimes of the individual components. You face a choice, making your calls asynchronous or managing the downtime."
+([Microservices paper by Martin Fowler et al](http://martinfowler.com/articles/microservices.html)).
+
+
 ## Reactive Microservices Background
 
 Of the key tenets of a microservices architecture is the ability to be asynchronous. This is important because you want to make the best use of your hardware. There is little point in starting up thousands of threads that are waiting on IO. Instead you can have fewer CPU threads and use a async model. 
