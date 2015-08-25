@@ -3,7 +3,7 @@
 ## The problem with microservices
 
 
-Distributed System are complex. 
+Distributed system are complex. 
 
 > "Microservices imply a distributed system." ([Microservices - Not A Free Lunch!](http://highscalability.com/blog/2014/4/8/microservices-not-a-free-lunch.html)) 
 
@@ -19,7 +19,7 @@ Coordinating asynchronous calls is difficult.
 
 > "However, when things have to happen synchronously or transactionally in an inherently Asynchronous architecture, things get complex with us needing to manage correlation IDs and distributed transactions to tie various actions together." again according to according to [Microservices - Not A Free Lunch!](http://highscalability.com/blog/2014/4/8/microservices-not-a-free-lunch.html).
 
-You can't really escape asynchronous calls as synchronous calls considered harmful according to the [Microservices paper by Martin Fowler et al](http://martinfowler.com/articles/microservices.html).
+You can't really escape asynchronous calls as *synchronous calls considered harmful* according to the [Microservices paper by Martin Fowler et al](http://martinfowler.com/articles/microservices.html), which we discuss in some more detail below.
 
 > "Any time you have a number of synchronous calls between services you will encounter the multiplicative effect of downtime. Simply, this is when the downtime of your system becomes the product of the downtimes of the individual components. You face a choice, making your calls asynchronous or managing the downtime."
 ([Microservices paper by Martin Fowler et al](http://martinfowler.com/articles/microservices.html)).
