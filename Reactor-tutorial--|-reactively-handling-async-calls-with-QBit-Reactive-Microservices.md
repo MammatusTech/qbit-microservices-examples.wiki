@@ -26,6 +26,8 @@ You can't really escape asynchronous calls as *synchronous calls considered harm
 
 QBit provides support for coordinating asynchronous calls and avoiding cascading failures. 
 
+If you see a tutorial that makes a lot of synchronous calls and does not discuss eliminating cascading failures and the need for asynchronous programming, realize you are not really reading a microserivce tutorial, you are reading a tutorial most likely on how to expose your classes as REST. Microservices is more. This is a microservices tutorial.
+
 
 ## Reactive Microservices Background
 
