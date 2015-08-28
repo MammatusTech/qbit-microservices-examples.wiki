@@ -99,3 +99,5 @@ Requests/sec:  63083.97
 Transfer/sec:      5.53MB
 ```
 [Find out more about wrk](https://github.com/wg/wrk).
+
+[Find out more about QBit](https://github.com/MammatusTech/qbit-microservices-examples/wiki).
