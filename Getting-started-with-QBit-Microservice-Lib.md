@@ -1,7 +1,8 @@
 ## Getting started with QBit Microservice Lib Part 1
 ![Mammatus Tech](http://www.mammatustech.com/_/rsrc/1242100869097/config/app/images/customLogo/customLogo.gif?revision=6)
 
-If you are new to QBit. It might make more sense to skim the overview. We suggest reading the landing page of the QBit Microservices Lib's wiki for a background on QBit.
+If you are new to QBit. It might make more sense to skim the overview. We suggest reading the landing page of the [QBit Microservices Lib's wiki](https://github.com/advantageous/qbit/wiki) for a background on QBit. This will let you see the forrest while the tutorials are inspecting the trees. There is also a lot of documents linked to off of the wiki landing page as well as in the footer section of the tutorials.
+
 
 [Home](https://github.com/MammatusTech/qbit-microservices-examples/wiki) [< Part 1](Getting-started-with-QBit-Microservice-Lib) [Part 2 >](Getting-started-with-QBit-Microservices-Lib-Batteries-Included) [Part 3 >>](Getting-started-with-QBit-Microservices-Health-Checks) -- [-example code-](https://github.com/MammatusTech/qbit-microservices-examples/tree/master/hello-world) [-qbit docs-](https://github.com/advantageous/qbit/wiki)
 
@@ -10,8 +11,6 @@ QBit is a reactive programming lib for building microservices - JSON, HTTP, WebS
 QBit is small and wicked fast. 
 
 ![QBit is wicked fast](https://camo.githubusercontent.com/5d9e7c879fd12ab129f0e9a4d3d6334a7e4e794d/68747470733a2f2f646f63732e676f6f676c652e636f6d2f7370726561647368656574732f642f316b6433676a79797a314d79544a764e4c4a2d42433059496b7a49552d3859594c4c7278706a556c305442512f70756263686172743f6f69643d37383139353930383926666f726d61743d696d616765)
-
-If you are new to QBit, we suggest reading the landing page of the [QBit Microservices Lib's wiki](https://github.com/advantageous/qbit/wiki) for a background on QBit. 
 
 Learn gradle. 
 
