@@ -20,8 +20,10 @@ repositories {
 
 dependencies {
     testCompile group: 'junit', name: 'junit', version: '4.11'
-    compile group: 'io.advantageous.qbit', name: 'qbit-admin', version: 'VERSION'
-    compile group: 'io.advantageous.qbit', name: 'qbit-vertx', version: 'VERSION'
+    compile group: 'io.advantageous.qbit', name: 'qbit-admin', 
+                                                 version: '0.9.0-M1'
+    compile group: 'io.advantageous.qbit', name: 'qbit-vertx', 
+                                                 version: '0.9.0-M1'
 
 }
 ```
