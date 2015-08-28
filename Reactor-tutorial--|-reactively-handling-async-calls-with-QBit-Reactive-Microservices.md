@@ -1,4 +1,4 @@
- -- [-example code-](https://github.com/MammatusTech/qbit-microservices-examples/tree/master/hello-world) [-qbit docs-](https://github.com/advantageous/qbit/wiki)
+ -- [-example code-](https://github.com/MammatusTech/qbit-microservices-examples/tree/master/reactor) [-qbit docs-](https://github.com/advantageous/qbit/wiki)
 
 ![Mammatus Tech](http://www.mammatustech.com/_/rsrc/1242100869097/config/app/images/customLogo/customLogo.gif?revision=6)
 # QBit reactive programming with the Reactor
