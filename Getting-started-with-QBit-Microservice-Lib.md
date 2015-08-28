@@ -70,13 +70,23 @@ $ gradle run
 
 #### Hit the app with curl
 
-```java
+```sh
 $ curl http://localhost:8080/root/hello/hello
 "hello 1440742489358"
 ```
 
 #### Hit the app a lot with wrk
 
-```java
-$ wrk -d 10s -t 8 -c 8000  http://localhost:8080/root/hello/hello
+```sh
+$ wrk -d 5s -t 2 -c 1000 http://localhost:8080/root/hello/hello
+Running 5s test @ http://localhost:8080/root/hello/hello
+  2 threads and 1000 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency    17.65ms   22.96ms 427.36ms   97.57%
+    Req/Sec    33.33k     7.75k   43.10k    75.00%
+  319154 requests in 5.06s, 28.00MB read
+Requests/sec:  63083.97
+Transfer/sec:      5.53MB
 ```
+[Find out more about wrk](https://github.com/wg/wrk).
+
