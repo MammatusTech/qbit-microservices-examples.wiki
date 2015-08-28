@@ -1,0 +1,10 @@
+![Mammatus Tech](http://www.mammatustech.com/_/rsrc/1242100869097/config/app/images/customLogo/customLogo.gif?revision=6)
+
+This is part two in this tutorial series. [Part 1](Getting-started-with-QBit-Microservice-Lib)
+
+
+QBit is small and wicked fast, but as you know it comes batteries included.
+
+One thing that is baked into QBit is health checks. This is just a quick description.
+
+TBD.
