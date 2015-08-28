@@ -5,10 +5,6 @@
 ![Mammatus Tech](http://www.mammatustech.com/_/rsrc/1242100869097/config/app/images/customLogo/customLogo.gif?revision=6)
 
 
-This is part two in this tutorial series. 
-
-QBit is small and wicked fast, but as you know it comes batteries included.
-
-One thing that is baked into QBit is health checks. This is just a quick description.
+This is part four in this tutorial series. We cover how Health Checks are baked in and how they are integrated with Service Discovery.
 
 TBD.
