@@ -47,13 +47,14 @@ We just turn on the admin.
 ```
 
 
-Show service stats and metrics
+#### Show service stats and metrics
 
 ```sh
 $ curl http://localhost:8080/__stats/instance 
 ```
 
-To see health for this service:
+
+#### To see health for this service:
 
 ```sh
 $ curl http://localhost:8080/__health
@@ -61,12 +62,17 @@ $ curl http://localhost:8080/__health
 
 
 Returns "ok" if all registered health systems are healthy.
+
 Or if same port endpoint health is disabled then:
+
+#### See health over admin back-end port. 
 
 ```sh
 $ curl http://localhost:7777/__admin/ok
 ```
+
 Returns "true" if all registered health systems are healthy.
+
 A node is a service, service bundle, queue, or server endpoint that is being monitored.
 List all service nodes or endpoints.
 
