@@ -1,3 +1,4 @@
+![Mammatus Tech](http://www.mammatustech.com/_/rsrc/1242100869097/config/app/images/customLogo/customLogo.gif?revision=6)
 # QBit reactive programming with the Reactor
 
 ## The problem with microservices
