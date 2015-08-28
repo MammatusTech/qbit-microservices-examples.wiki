@@ -1,7 +1,7 @@
 ![Mammatus Tech](http://www.mammatustech.com/_/rsrc/1242100869097/config/app/images/customLogo/customLogo.gif?revision=6)
 
 
-[Part 3 >](Getting-started-with-QBit-Microservices-Lib-Batteries-Included)[Part 2 >](Getting-started-with-QBit-Microservices-Health-Checks) 
+[Part 3 >](Getting-started-with-QBit-Microservices-Lib-Batteries-Included) [Part 2 >>](Getting-started-with-QBit-Microservices-Health-Checks) 
 
 QBit is a reactive programming lib for building microservices - JSON, HTTP, WebSocket, and REST. QBit uses reactive programming to build elastic REST, and WebSockets based cloud friendly, web services. QBit is SOA evolved for mobile and cloud computing. QBit is a small lightweight lib that provides support for ServiceDiscovery, Health, reactive StatService, typed events, and Java idiomatic reactive programming for Microservices.
 
