@@ -74,3 +74,9 @@ $ gradle run
 $ curl http://localhost:8080/root/hello/hello
 "hello 1440742489358"
 ```
+
+#### Hit the app a lot with wrk
+
+```java
+$ wrk -d 10s -t 8 -c 8000  http://localhost:8080/root/hello/hello
+```
