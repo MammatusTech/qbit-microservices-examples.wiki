@@ -2,7 +2,9 @@
 
 QBit is a reactive programming lib for building microservices - JSON, HTTP, WebSocket, and REST. QBit uses reactive programming to build elastic REST, and WebSockets based cloud friendly, web services. QBit is SOA evolved for mobile and cloud computing. QBit is a small lightweight lib that provides support for ServiceDiscovery, Health, reactive StatService, typed events, and Java idiomatic reactive programming for Microservices.
 
-QBit is small and wicked fast. !https://camo.githubusercontent.com/5d9e7c879fd12ab129f0e9a4d3d6334a7e4e794d/68747470733a2f2f646f63732e676f6f676c652e636f6d2f7370726561647368656574732f642f316b6433676a79797a314d79544a764e4c4a2d42433059496b7a49552d3859594c4c7278706a556c305442512f70756263686172743f6f69643d37383139353930383926666f726d61743d696d616765
+QBit is small and wicked fast. 
+
+![QBit is wicked fast](https://camo.githubusercontent.com/5d9e7c879fd12ab129f0e9a4d3d6334a7e4e794d/68747470733a2f2f646f63732e676f6f676c652e636f6d2f7370726561647368656574732f642f316b6433676a79797a314d79544a764e4c4a2d42433059496b7a49552d3859594c4c7278706a556c305442512f70756263686172743f6f69643d37383139353930383926666f726d61743d696d616765)
 
 If you are new to QBit, we suggest reading the landing page of the [QBit Microservices Lib's wiki](https://github.com/advantageous/qbit/wiki) for a background on QBit. 
 
