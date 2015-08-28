@@ -61,6 +61,16 @@ public class HelloWorldService {
 }
 ```
 
+Run the app.
 
+#### Run the app
+```java
+$ gradle run
+```
 
+#### Hit the app with curl
 
+```java
+$ curl http://localhost:8080/root/hello/hello
+"hello 1440742489358"
+```
