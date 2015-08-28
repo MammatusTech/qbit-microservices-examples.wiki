@@ -8,4 +8,4 @@ This is part two in this tutorial series. [Part 1](Getting-started-with-QBit-Mic
 
 QBit is small and wicked fast, but it comes batteries included.
 
-TBD.
+QBit comes with **Service Discovery**, **Health**, **Monitoring**, **Realtime service stats**, **Async**, **Reactive Async call management**, **Job Control**, built-. QBit is very similar to the Typed Actor model but streamlined for Microservices and using idiomatic Java constructs.  
