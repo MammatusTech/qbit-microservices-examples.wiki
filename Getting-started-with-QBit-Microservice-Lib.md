@@ -48,7 +48,8 @@ public class HelloWorldService {
 
     public static void main(final String... args) {
         final ManagedServiceBuilder managedServiceBuilder =
-                ManagedServiceBuilder.managedServiceBuilder().setRootURI("/root");
+                ManagedServiceBuilder.managedServiceBuilder()
+                                     .setRootURI("/root");
 
         /* Start the service. */
         managedServiceBuilder.addEndpointService(new HelloWorldService())
