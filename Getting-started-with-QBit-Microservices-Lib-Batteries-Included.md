@@ -103,104 +103,37 @@ $ curl http://localhost:8080/__stats/instance
 ```
 {
     "MetricsKV": {
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.free.mb.min": 177,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.count.max": 35,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.non.heap.used.mb.max": 25,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.max.mb.mean": 3817,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.started.count.count": 10,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.peak.count.mean": 35,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.max.mb.count": 10,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.used.mb.std": 11.805083,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.free.mb.count": 10,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.non.heap.used.mb.min": 18,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.free.mb": 380,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.used.mb.mean": 61.2,
-        "hello.world.Richards-MacBook-Pro.local.jvm.os.load.level": 500,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.peak.count": 35,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.daemon.count.max": 12,
-        "hello.world.Richards-MacBook-Pro.local.jvm.up.time.seconds": 541,
-        "hello.world.Richards-MacBook-Pro.local.jvm.os.load.level.std": 142.82857,
-        "hello.world.Richards-MacBook-Pro.local.jvm.up.time.seconds.std": 172.70267,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.total.mb.max": 426,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.started.count.median": 38,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.started.count.min": 37,
-        "hello.world.Richards-MacBook-Pro.local.jvm.os.load.level.median": 450,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.total.mb.min": 257,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.used.mb.count": 10,
-        "hello.world.Richards-MacBook-Pro.local.jvm.up.time.seconds.count": 10,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.non.heap.used.mb.median": 21,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.started.count": 38,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.count.min": 34,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.started.count.max": 38,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.daemon.count.median": 12,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.free.mb.std": 57.022804,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.non.heap.used.mb.mean": 21.1,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.max.mb.std": 0,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.daemon.count.min": 12,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.peak.count.std": 0,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.free.mb.mean": 212,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.peak.count.median": 35,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.used.mb.min": 40,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.non.heap.used.mb.std": 1.5779734,
-        "hello.world.Richards-MacBook-Pro.local.jvm.up.time.seconds.median": 270,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.count.median": 34,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.daemon.count": 12,
+        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.thread.peak.count": 33,
+        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.mem.heap.free": 232961928,
+        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.thread.count": 33,
+        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.mem.non.heap.max": -1,
+        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.os.load.level": 3,
+        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.mem.heap.max": 3817865216,
         "HelloWorldService": 1,
-        "hello.world.Richards-MacBook-Pro.local.jvm.os.load.level.min": 200,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.used.mb": 46,
-        "hello.world.Richards-MacBook-Pro.local.jvm.up.time.seconds.mean": 270.3,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.peak.count.count": 10,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.used.mb.max": 79,
-        "hello.world.Richards-MacBook-Pro.local.jvm.up.time.seconds.max": 541,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.non.heap.used.mb": 25,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.total.mb.mean": 273.9,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.max.mb": 3817,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.max.mb.median": 3817,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.total.mb.std": 50.7,
-        "hello.world.Richards-MacBook-Pro.local.jvm.os.load.level.max": 700,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.daemon.count.mean": 12,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.daemon.count.count": 10,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.used.mb.median": 63,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.daemon.count.std": 0,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.max.mb.min": 3817,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.count.mean": 34.1,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.peak.count.min": 35,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.free.mb.median": 194,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.count.count": 10,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.total.mb": 426,
-        "hello.world.Richards-MacBook-Pro.local.jvm.up.time.seconds.min": 0,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.free.mb.max": 380,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.started.count.std": 0.3,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.count": 34,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.heap.max.mb.max": 3817,
-        "hello.world.Richards-MacBook-Pro.local.jvm.os.load.level.count": 10,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.non.heap.used.mb.count": 10,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.total.mb.count": 10,
-        "hello.world.Richards-MacBook-Pro.local.jvm.os.load.level.mean": 460,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.peak.count.max": 35,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.started.count.mean": 37.9,
-        "hello.world.Richards-MacBook-Pro.local.jvm.mem.total.mb.median": 257,
-        "hello.world.Richards-MacBook-Pro.local.jvm.thread.count.std": 0.3
+        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.mem.heap.used": 24463480,
+        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.mem.non.heap.used": 18423344,
+        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.thread.daemon.count": 12,
+        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.mem.total": 257425408,
+        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.thread.started.count": 35
     },
     "MetricsMS": {
         "HelloWorldService.callTimeSample": [
-            400
-        ],
-        "hello.world.Richards-MacBook-Pro.local.jvm.gc.collector.ps.scavengecollection.time": [
-            7,
-            48
+            21039,
+            14608,
+            7701
         ]
     },
     "MetricsC": {
-        "HelloWorldService.startBatchCount": 10634,
-        "HelloWorldService.receiveCount": 265661,
-        "hello.world.Richards-MacBook-Pro.local.jvm.gc.collector.ps.scavengecollection.count": 11
+        "HelloWorldService.startBatchCount": 17900,
+        "HelloWorldService.receiveCount": 447169
     },
     "version": 1
 }
 ```
 
 Local stats collection is on by default if you use the `ManagedServiceBuilder`. It can be disabled.
+
+This again is so you can see critical stats about your service before you set things up in Grafana, graphite using statsD which we will cover later. 
 
 
 
