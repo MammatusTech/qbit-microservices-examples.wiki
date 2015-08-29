@@ -71,6 +71,20 @@ The health check is not a simple endpoint that returns `"ok"` with a status 200.
 
 This is on by default with or without the admin. It can be disabled. 
 
+Once you turn on the admin port, you can also see stats on the admin port. (You could disable the __health port and still have access to health).
+
+
+#### See health over admin back-end port. 
+
+```sh
+$ curl http://localhost:7777/__admin/ok
+"true"
+```
+
+The above returns `"true"` if all registered health systems nodes are healthy.
+
+A node is a Service (`SerivceQueue`, service actor), `ServiceBundle` (a group of services), queue, or `ServiceServerEndpoint` (a `ServiceBundle` that is exposed via REST and WebSocket) that is being monitored. Later we will show you how to list all service nodes or endpoints. This example only has one.
+
 
 Before we show the stats, let's  hit the service a few times.
 
@@ -139,37 +153,126 @@ The stats are not just for the JVM but for every service actor (`ServiceQueue`) 
 
 QBit takes KPIs, runtime stats, and health of microservices very seriously. 
 
-We will cover this more when we cover setting up stats.
+We will cover this more when we cover setting up stats. We will also show how to setup the application names, and such.
 
 This endpoint is nice if you want to implement a pull model for stats collection so that all services can publish stats, and background jobs can aggregate them and push them into a time series database using the REST/microservice friendly JSON interface. 
 
-Returns "ok" if all registered health systems are healthy.
+## Microservice API Gateway
 
-Or if same port endpoint health is disabled then:
+QBit creates on-the-fly proxies that can do high-speed WebSocket calls. QBit's WebSocket support which uses JSON and ASCII is often faster than many competitors solutions which use binary protocols and regular sockets. This is one way that QBit provides support. (We are planning similar support for on-the-fly REST interfaces).
 
-#### See health over admin back-end port. 
-
-```sh
-$ curl http://localhost:7777/__admin/ok
-```
-
-Returns "true" if all registered health systems are healthy.
-
-A node is a service, service bundle, queue, or server endpoint that is being monitored.
-List all service nodes or endpoints.
-
-#### Access the service:
-
-```sh
-$ curl http://localhost:8080/root/hello/hello
-```
-
+In addition to the WebSocket support, QBit provides access via REST and Swagger. QBit tracks a rich set of meta-data about the microserivce endpoints which it can expose via Swagger support. Once the API is exposed as swagger it is easy to generate Python, Ruby, Scala, Objective-C clients. This is the very definition of a Microservice API gateway. 
 
 #### To see swagger file for this service:
 
 ```sh
 $ curl http://localhost:7777/__admin/meta/
 ```
+
+#### Output Swagger
+```javascript
+{
+    "swagger": "2.0",
+    "info": {
+        "title": "application title goes here",
+        "description": "Description not set",
+        "contact": {
+            "name": "ContactName not set",
+            "url": "Contact URL not set",
+            "email": "no.contact.email@set.me.please.com"
+        },
+        "version": "0.1-NOT-SET",
+        "license": {
+            "name": "licenseName not set",
+            "url": "http://www.license.url.com/not/set/"
+        }
+    },
+    "host": "localhost:8888",
+    "basePath": "/root",
+    "schemes": [
+        "http",
+        "https",
+        "wss",
+        "ws"
+    ],
+    "consumes": [
+        "application/json"
+    ],
+    "produces": [
+        "application/json"
+    ],
+    "paths": {
+        "/hello/hello": {
+            "get": {
+                "operationId": "hello",
+                "summary": "no summary",
+                "description": "no description",
+                "produces": [
+                    "application/json"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "no return description",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+Most QBit REST features can be exposed via Swagger. We support the full array of Swagger features so you can develop in your polyglot Microservice environment.
+
+#### YAML version of Microservice Hello World interface in Swagger
+```yaml
+swagger: '2.0'
+info:
+  title: application title goes here
+  description: Description not set
+  contact:
+    name: ContactName not set
+    url: Contact URL not set
+    email: no.contact.email@set.me.please.com
+  version: 0.1-NOT-SET
+  license:
+    name: licenseName not set
+    url: 'http://www.license.url.com/not/set/'
+host: 'localhost:8888'
+basePath: /root
+schemes:
+  - http
+  - https
+  - wss
+  - ws
+consumes:
+  - application/json
+produces:
+  - application/json
+paths:
+  /hello/hello:
+    get:
+      operationId: hello
+      summary: no summary
+      description: no description
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: no return description
+          schema:
+            type: string
+
+```
+
+You can import the JSON file into a [Swagger Editor](http://editor.swagger.io/#/) and generate all sorts of clients.
+
+Later we will show more about this and how to set the description, summary and return descriptions. 
+
+We also have some Swagger generated examples for our [TODO microservice example](https://github.com/MammatusTech/qbit-microservices-examples/tree/master/swagger-client-todo) and our [RESTful Microserivce Resource Example](https://github.com/MammatusTech/qbit-microservices-examples/tree/master/swagger-client-resource-url).
+
 
 #### Show all nodes
 ```sh
