@@ -269,23 +269,54 @@ paths:
 
 You can import the JSON file into a [Swagger Editor](http://editor.swagger.io/#/) and generate all sorts of clients.
 
-Later we will show more about this and how to set the description, summary and return descriptions. 
+Later we will show more about this and how to set the description, summary and return descriptions as well as the other data and documents about the microservice that we can expose via Swagger. 
 
 We also have some Swagger generated examples for our [TODO microservice example](https://github.com/MammatusTech/qbit-microservices-examples/tree/master/swagger-client-todo) and our [RESTful Microserivce Resource Example](https://github.com/MammatusTech/qbit-microservices-examples/tree/master/swagger-client-resource-url).
 
+
+## More about the admin
 
 #### Show all nodes
 ```sh
 $ curl http://localhost:7777/__admin/all-nodes/
 ```
 
+#### All of the services running in this JVM
+```sh
+["HelloWorldService"]
+```
+
+There is only one at this point.
+
+We can show all of the running nodes (service actors, REST endpoints, service bundles) from this admin endpoint.
+
+If you want to see just the healthy nodes.
+
 #### List healthy nodes by name:
 
 ```sh
 $ curl http://localhost:7777/__admin/healthy-nodes/
+["HelloWorldService"]
 ```
+
+Keep in mind that the QBit health system integrates with the QBit `ServiceDiscovery` service so if a service becomes unhealthy it can be unregistered in the `ServiceDiscovery` system. You can see this in action with QBit's clustered event bus which uses the `ServiceDiscovery` and its Consul implementation to provide a clustered event bus which removes nodes and discovers nodes via Consul. Nodes can be removed if they become unhealthy. It works and has been used in production for quite some time.
+
+
+You can also get the complete information about the health of nodes.
 
 #### List complete node information:
 ```sh
 $ curl http://localhost:7777/__admin/load-nodes/
+```
+
+#### Complete information about Health of all services
+```json
+[
+    {
+        "name": "HelloWorldService",
+        "ttlInMS": 10000,
+        "lastCheckIn": 1440877933151,
+        "status": "PASS"
+    }
+]
 ```
