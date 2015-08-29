@@ -99,7 +99,7 @@ Now let's ask the admin to show some stats.
 $ curl http://localhost:8080/__stats/instance 
 ```
 
-#### Show service stats and metrics
+#### Output showing microservice stats and metrics
 ```
 {
     "MetricsKV": {
@@ -135,7 +135,13 @@ Local stats collection is on by default if you use the `ManagedServiceBuilder`. 
 
 This again is so you can see critical stats about your service before you set things up in Grafana, graphite using statsD which we will cover later. 
 
+The stats are not just for the JVM but for every service actor (`ServiceQueue`) running in the system.
 
+QBit takes KPIs, runtime stats, and health of microservices very seriously. 
+
+We will cover this more when we cover setting up stats.
+
+This endpoint is nice if you want to implement a pull model for stats collection so that all services can publish stats, and background jobs can aggregate them and push them into a time series database using the REST/microservice friendly JSON interface. 
 
 Returns "ok" if all registered health systems are healthy.
 
