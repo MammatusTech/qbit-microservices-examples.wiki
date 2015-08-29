@@ -117,18 +117,18 @@ $ curl http://localhost:8080/__stats/instance
 ```
 {
     "MetricsKV": {
-        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.thread.peak.count": 33,
-        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.mem.heap.free": 232961928,
-        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.thread.count": 33,
-        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.mem.non.heap.max": -1,
-        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.os.load.level": 3,
-        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.mem.heap.max": 3817865216,
+        "apptitle.hostname.jvm.thread.peak.count": 33,
+        "apptitle.hostname..jvm.mem.heap.free": 232961928,
+        "apptitle.hostname.jvm.thread.count": 33,
+        "apptitle.hostname.jvm.mem.non.heap.max": -1,
+        "apptitle.hostname.jvm.os.load.level": 3,
+        "apptitle.hostname.jvm.mem.heap.max": 3817865216,
         "HelloWorldService": 1,
-        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.mem.heap.used": 24463480,
-        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.mem.non.heap.used": 18423344,
-        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.thread.daemon.count": 12,
-        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.mem.total": 257425408,
-        "application.title.goes.here.Richards-MacBook-Pro.local.jvm.thread.started.count": 35
+        "apptitle.hostname.jvm.mem.heap.used": 24463480,
+        "apptitle.hostname.jvm.mem.non.heap.used": 18423344,
+        "apptitle.hostname.jvm.thread.daemon.count": 12,
+        "apptitle.hostname.jvm.mem.total": 257425408,
+        "apptitle.hostname.jvm.thread.started.count": 35
     },
     "MetricsMS": {
         "HelloWorldService.callTimeSample": [
@@ -147,7 +147,9 @@ $ curl http://localhost:8080/__stats/instance
 
 Local stats collection is on by default if you use the `ManagedServiceBuilder`. It can be disabled.
 
-This again is so you can see critical stats about your service before you set things up in Grafana, graphite using statsD which we will cover later. 
+This again is so you can see critical stats about your service before you set things up in Grafana, Graphite using StatsD which we will cover later. 
+
+The Stats system can be passive (StatsD, Grafana, Graphite) or it can be clustered and shared and query-able so that the Stats become *realtime analytics* that can be reacted upon (reactive programming). We will cover that later in this tutorial series. We have used the Stats system in production to provide application key rate limiting with OAuth headers. 
 
 The stats are not just for the JVM but for every service actor (`ServiceQueue`) running in the system.
 
