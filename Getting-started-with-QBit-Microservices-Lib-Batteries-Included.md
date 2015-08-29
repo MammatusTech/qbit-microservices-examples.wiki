@@ -1,6 +1,5 @@
 If you are new to QBit. It might make more sense to skim the overview. We suggest reading the landing page of the [QBit Microservices Lib's wiki](https://github.com/advantageous/qbit/wiki) for a background on QBit. This will let you see the forrest while the tutorials are inspecting the trees. There is also a lot of documents linked to off of the wiki landing page as well as in the footer section of the tutorials.
 
-## In progress...
 
 ## Getting started with QBit Microservices Lib Batteries Included Part 2
 [Home](https://github.com/MammatusTech/qbit-microservices-examples/wiki) [<<Part 1](Getting-started-with-QBit-Microservice-Lib), Part 2, [Part 3 >](Getting-started-with-QBit-Microservices-Health-Checks) -- [-example code-](https://github.com/MammatusTech/qbit-microservices-examples/tree/master/hello-world) [-qbit docs-](https://github.com/advantageous/qbit/wiki)
@@ -38,7 +37,6 @@ To expose end points to some of these services, we merely have to create an admi
     }
 ```
 
-
 We just turn on the admin.
 
 #### Turning on Admin Support
@@ -50,9 +48,8 @@ We just turn on the admin.
 
 ## Health
 
-
 By default when you use the `ManagedServiceBuilder` you get a health check on the same port as your main
-web service port.
+web service port. [Microserivces Health and Stats](http://www.mammatustech.com/Home/reactive-microservices-monitoring) are very important in a Microservices Architecture. This is part of the batteries included approach of QBit Microservices lib. If it is important in a Microservices Architecture, it is supported by [QBit Java Microservices Lib](https://github.com/advantageous/qbit).
 
 #### To see health for this service:
 
@@ -66,12 +63,17 @@ the environment variable `PORT` or `WEB_PORT`.
 
 The health check is not a simple endpoint that returns `"ok"` with a status 200. It in fact it will ask check to see if all `ServiceQueue` services (internal and exposed) are still running. If a `ServiceQueue` or `ServiceServerEndpoint` does not check-in with the health system the health end point will return a 500 code with the message `"fail"`. Services can also mark themselves as unhealthy, and mark themselves as healthy again if they can recover. 
 
+The health check is on by default endpoint, but it can be disabled(`managedServiceBuilder.setEnableLocalHealth(false)`).
+
 `ManagedServiceBuilder` is setup so that your microservice just runs as expected in EC2, Heroku or Docker.
-`ManagedServiceBuilder` makes it easy to hook up your service to Heroku health checks, Load Balancer health checks, Nagios, Consul, etc.
+`ManagedServiceBuilder` makes it easy to hook up your service to [Heroku](https://www.heroku.com/) health checks, Load Balancer health checks, [Nagios](https://www.nagios.org/), [Consul](https://www.consul.io/), etc.
 
-This is on by default with or without the admin. It can be disabled. 
+**Side note:** We strongly recommend you implement Consul for [Microservices Service Discovery and Health](http://www.mammatustech.com/Microservice-Service-Discovery-with-Consul). If you are not familiar with Consul, we wrote this tutorial [Consul for Microservices Architecture Service Discovery and Health For Tutorial](http://www.mammatustech.com/consul-service-discovery-and-health-for-microservices-architecture-tutorial).
 
-Once you turn on the admin port, you can also see stats on the admin port. (You could disable the __health port and still have access to health).
+
+This health end point is on by default with or without the admin. It can be disabled. 
+
+Once you turn on the admin port, you can also see stats on the admin port as well as health. (You could for example disable the __health endpoint on the main port and still have access to health via the admin port). We will have a full tutorial on Health support. It is beyond on the scope of this batteries included microservice tutorial.
 
 
 #### See health over admin back-end port. 
@@ -86,7 +88,7 @@ The above returns `"true"` if all registered health systems nodes are healthy.
 A node is a Service (`SerivceQueue`, service actor), `ServiceBundle` (a group of services), queue, or `ServiceServerEndpoint` (a `ServiceBundle` that is exposed via REST and WebSocket) that is being monitored. Later we will show you how to list all service nodes or endpoints. This example only has one.
 
 
-Before we show the stats, let's  hit the service a few times.
+Before we show the stats, let's hit the service a few times with [wrk](https://github.com/wg/wrk).
 
 #### Hitting the service a few times so we can show stats
 ```sh
@@ -145,25 +147,30 @@ $ curl http://localhost:8080/__stats/instance
 }
 ```
 
-Local stats collection is on by default if you use the `ManagedServiceBuilder`. It can be disabled.
+Local stats collection is on by default if you use the `ManagedServiceBuilder`. It can be disabled (`managedServiceBuilder.setEnableLocalStats(false)`).
 
 This again is so you can see critical stats about your service before you set things up in Grafana, Graphite using StatsD which we will cover later. 
 
-The Stats system can be passive (StatsD, Grafana, Graphite) or it can be clustered and shared and query-able so that the Stats become *realtime analytics* that can be reacted upon (reactive programming). We will cover that later in this tutorial series. We have used the Stats system in production to provide application key rate limiting with OAuth headers. 
+The Stats system can be passive ([StatsD](https://github.com/etsy/statsd), [Grafana](http://grafana.org/), [Graphite](http://graphite.wikidot.com/)). Also the QBit Stats system can be clustered and shared and query-able so that the Stats become *realtime analytics* that can be reacted upon (reactive programming). We will cover those later in this tutorial series, but it is beyond the scope of this tutorial. 
 
-The stats are not just for the JVM but for every service actor (`ServiceQueue`) running in the system.
+**Side Note**: We have used the Stats system in production to provide application key rate limiting with OAuth headers. We have also written custom plugins (Stats System is pluggable) to provide stats in prexisting stats systems that clients were already using. Every core service in QBit has an interface that can be replaced with your own implementation.
 
-QBit takes KPIs, runtime stats, and health of microservices very seriously. 
+Notice: The stats are not just for the JVM but for every service actor (`ServiceQueue`) running in the system.
 
-We will cover this more when we cover setting up stats. We will also show how to setup the application names, and such.
+**QBit Microservice Lib** takes KPIs, runtime stats, and health of microservices very seriously ([Microservices Monitoring thoughts behind QBit approach](http://www.mammatustech.com/Home/reactive-microservices-monitoring)). If you take microservices seriously, then you need a library that supports microservices monitoring and KPI as core to its internals.
 
-This endpoint is nice if you want to implement a pull model for stats collection so that all services can publish stats, and background jobs can aggregate them and push them into a time series database using the REST/microservice friendly JSON interface. 
+We will cover Stats more when we cover setting up StatsD/Graphite. This microservice tutorial series will also show how to setup the application names, and such (the keys, names of the stats).
+
+This endpoint is nice if you want to implement a pull model for stats collection (versus a push model like StatsD) so that all services can publish stats, and background jobs can aggregate them and push them into a time series database using the REST/microservice friendly JSON interface. (We prefer StatsD, but depending on the number of nodes you are running that might be more difficult.)
 
 ## Microservice API Gateway
 
-QBit creates on-the-fly proxies that can do high-speed WebSocket calls. QBit's WebSocket support which uses JSON and ASCII is often faster than many competitors solutions which use binary protocols and regular sockets. This is one way that QBit provides support. (We are planning similar support for on-the-fly REST interfaces).
+**QBit Microservices Lib** creates on-the-fly proxies that can do high-speed WebSocket calls. QBit's WebSocket support which uses JSON and ASCII is often faster than many competitors solutions which use binary protocols and regular sockets. This is one way that QBit provides support for [Microservice API Gateways](http://microservices.io/patterns/apigateway.html). (We are planning similar support for on-the-fly REST interfaces).
 
-In addition to the WebSocket support, QBit provides access via REST and Swagger. QBit tracks a rich set of meta-data about the microserivce endpoints which it can expose via Swagger support. Once the API is exposed as swagger it is easy to generate Python, Ruby, Scala, Objective-C clients. This is the very definition of a Microservice API gateway. 
+In addition to the WebSocket support for Microservice API Gateways, QBit provides access via REST and Swagger. QBit tracks a rich set of meta-data about the microserivce endpoints which it can expose via Swagger support. Once the API is exposed as swagger it is easy to generate Python, Ruby, Scala, Objective-C clients. This is the very definition of a Microservice API gateway. 
+
+[Swagger, leading provider of API Gateway services,](http://swagger.io/) provides a RESTful API to meta-data about your Microservice API gateways. Swagger has the largest ecosystem of API tooling (a lot of it open source), and is supported by thousands of developers. It has a meta-data spec. With a Swagger-enabled API, QBit gets interactive documentation, as well as client SDK generation, API Gateway documentation and additional discoverability. We will cover this more when we cover API gateways.
+
 
 #### To see swagger file for this service:
 
