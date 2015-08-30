@@ -332,4 +332,4 @@ $ curl http://localhost:7777/__admin/load-nodes/
 
 ## Conclusion
 
-TBD
+The QBit Microservice lib comes with batteries-included microservice development support from real-time queryable stats to do real-time analytics to health monitoring to polyglot API gateways and service discovery. QBit supports a true [Microservice Architecture](http://www.mammatustech.com/java-microservices-architecture).
