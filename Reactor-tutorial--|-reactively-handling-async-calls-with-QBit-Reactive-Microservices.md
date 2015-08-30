@@ -1,3 +1,6 @@
+This tutorial covers mastering the concepts behind async / reactive programming with the QBit Microservices Lib. Since QBit embraces the [Microservices Architecture](http://www.mammatustech.com/java-microservices-architecture) ethos, it embraces being async and allowing for services to reactively handle async calls. This is what this tutorial covers. 
+
+
  -- [-example code-](https://github.com/MammatusTech/qbit-microservices-examples/tree/master/reactor) [-qbit docs-](https://github.com/advantageous/qbit/wiki)
 
 ![Mammatus Tech](http://www.mammatustech.com/_/rsrc/1242100869097/config/app/images/customLogo/customLogo.gif?revision=6)
