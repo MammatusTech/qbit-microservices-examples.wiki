@@ -9,7 +9,7 @@ If you are new to QBit. It might make more sense to skim the overview. We sugges
 This is part two in this tutorial series. [Part 1](Getting-started-with-QBit-Microservice-Lib)
 
 
-QBit is small and wicked fast, but it comes batteries included.
+QBit Microservices Lib is small and wicked fast, but it comes batteries included.
 
 QBit comes with **Service Discovery**, **Health**, **Monitoring**, **Realtime service stats**, **Async**, **Reactive Async call management**, **Job Control**, **Event Bus**, built-in. QBit is very similar to the Typed Actor model but streamlined for Microservices and using idiomatic Java constructs. 
 
