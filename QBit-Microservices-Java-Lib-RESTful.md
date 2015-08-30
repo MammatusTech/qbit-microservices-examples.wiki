@@ -171,8 +171,9 @@ The next method is a DELETE operation which removes a Todo item.
 Notice that the `remove` method also takes an `id` of the Todo item, which we want to remove from the map.
 The `@RequestParam` is also modeled after the one from Spring MVC as that is the one that most people are familiar with. It just pulls the `id` from a request parameter.
 
-Notice that the method returns `void`. Whenever you provide a method that provides a `void`, it does not wait for the method to return to send a [HTTP response code `202` Accepted](http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html). If you want the service to capture the exception and send it or return the response then return anything but void from a method call. Returning `void` means fire and forget which is very fast, but does not have a way to notify the client of errors. 
+Notice that the method returns `void`. Whenever you provide a method that provides a `void`, it does not wait for the method to return to send a [HTTP response code `202` Accepted](http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html). If you want the service to capture any exceptions that might occur and send the exception message, then return anything but `void` from a method call. Returning `void` means fire and forget which is very fast, but does not have a way to notify the client of errors. 
 
+Let's show an example that would report errors. 
 
 #### Remove TODO with error handling and a return
 ```java
@@ -190,7 +191,7 @@ If this operation for any reason throws an exception, then the client with get t
 
 Briefly, as you know you might have to call a downstream service to save the actual Todo item in Cassandra or a relational database. In this case, you would use a `Callback` as follows:
 
-
+#### Callback version of remove
 ```java
 
     @RequestMapping(value = "/todo", method = RequestMethod.DELETE)
@@ -210,120 +211,26 @@ A `Callback` allows you to response async to a request so that the method call d
 
 
 
+Lastly in this example we have list todos.
 
-
-#### Resource based RESTful API for Microservices
+#### List Todos
 ```java
-package com.mammatustech.hr;
 
-
-
-import io.advantageous.qbit.annotation.*;
-
-import java.util.*;
-
-@RequestMapping("/hr")
-public class HRService {
-
-    final Map<Integer, Department> departmentMap = new HashMap<>();
-
-
-    @RequestMapping("/department/")
-    public List<Department> getDepartments() {
-        return new ArrayList<>(departmentMap.values());
+    @RequestMapping(value = "/todo", method = RequestMethod.GET ... )
+    public List<Todo> list() {
+        return new ArrayList<>(todoMap.values());
     }
-
-    @RequestMapping(value = "/department/{departmentId}/", method = RequestMethod.POST)
-    public boolean addDepartment(@PathVariable("departmentId") Integer departmentId,
-                                  final Department department) {
-
-        departmentMap.put(departmentId, department);
-        return true;
-    }
-
-    @RequestMapping(value = "/department/{departmentId}/employee/", method = RequestMethod.POST)
-    public boolean addEmployee(@PathVariable("departmentId") Integer departmentId,
-                               final Employee employee) {
-
-        final Department department = departmentMap.get(departmentId);
-
-        if (department ==  null) {
-            throw new IllegalArgumentException("Department " + departmentId + " does not exist");
-        }
-
-        department.addEmployee(employee);
-        return true;
-    }
-
-    @RequestMapping(value = "/department/{departmentId}/employee/{employeeId}", method = RequestMethod.GET)
-    public Employee getEmployee(@PathVariable("departmentId") Integer departmentId,
-                                @PathVariable("employeeId") Long employeeId) {
-
-        final Department department = departmentMap.get(departmentId);
-
-        if (department ==  null) {
-            throw new IllegalArgumentException("Department " + departmentId + " does not exist");
-        }
-
-        Optional<Employee> employee = department.getEmployeeList().stream().filter(
-                employee1 -> employee1.getId() == employeeId).findFirst();
-
-        if (employee.isPresent()){
-            return employee.get();
-        } else {
-            throw new IllegalArgumentException("Employee with id " + employeeId + " Not found ");
-        }
-    }
-
-
-    @RequestMapping(value = "/department/{departmentId}/employee/{employeeId}/phoneNumber/",
-            method = RequestMethod.POST)
-    public boolean addPhoneNumber(@PathVariable("departmentId") Integer departmentId,
-                                  @PathVariable("employeeId") Long employeeId,
-                                  PhoneNumber phoneNumber) {
-
-        Employee employee = getEmployee(departmentId, employeeId);
-        employee.addPhoneNumber(phoneNumber);
-        return true;
-    }
-
-
-
-    @RequestMapping(value = "/department/{departmentId}/employee/{employeeId}/phoneNumber/")
-    public List<PhoneNumber> getPhoneNumbers(@PathVariable("departmentId") Integer departmentId,
-                                             @PathVariable("employeeId") Long employeeId) {
-
-        Employee employee = getEmployee(departmentId, employeeId);
-        return employee.getPhoneNumbers();
-    }
-
-
-    @RequestMapping(value = "/kitchen/{departmentId}/employee/phoneNumber/kitchen/",
-            method = RequestMethod.POST)
-    public boolean addPhoneNumberKitchenSink(@PathVariable("departmentId") Integer departmentId,
-                                  @RequestParam("employeeId") Long employeeId,
-                                  @HeaderParam("X-PASS-CODE") String passCode,
-                                             PhoneNumber phoneNumber) {
-
-        if ("passcode".equals(passCode)) {
-            Employee employee = getEmployee(departmentId, employeeId);
-            employee.addPhoneNumber(phoneNumber);
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-
-
-}
 
 ```
 
+Since the `list` method is not modifying the Todo items but merely returning them, then we can return the entire list. 
 
 
+## Using Callbacks
 
+In general you use a Callback to handle multiple downstream services that may be doing additional processing or IO but in seperate services and then in a non-blocking way return the result to the original client. 
 
+This service could be rewritten using `Callback`s as follows:
 
 
 
@@ -354,15 +261,6 @@ public class TodoService {
     }
 
 
-
-    @RequestMapping(value = "/todo", method = RequestMethod.DELETE)
-    public boolean remove(final @RequestParam("id") String id) {
-
-        Todo remove = todoMap.remove(id);
-        return remove!=null;
-
-    }
-
     @RequestMapping(value = "/todo", method = RequestMethod.DELETE)
     public void remove(final Callback<Boolean> callback, 
                        final @RequestParam("id") String id) {
@@ -371,9 +269,6 @@ public class TodoService {
         callback.accept(remove!=null);
 
     }
-
-
-
 
     @RequestMapping(value = "/todo", method = RequestMethod.GET)
     public void list(final Callback<ArrayList<Todo>> callback) {
@@ -384,3 +279,23 @@ public class TodoService {
 }
 
 ```
+
+Again callbacks would make more sense if we were talking to a downstream service that did additional IO as follows:
+
+#### Callback
+```java
+
+
+    @RequestMapping(value = "/todo", method = RequestMethod.POST)
+    public void add(final Callback<Boolean> callback, final Todo todo) {
+        todoMap.put(todo.getId(), todo);
+        todoRepo.add(callback, todo);
+    }
+```
+
+Of course there are a lot more details to cover then this and we will cover them in due course. 
+
+**Remember*: To learn more about `Callback`s go to the QBit wiki and search for `Callback` in the Pages sidebar, to see some Cassandra async examples and SOLR examples of `Callback`s go to [reactively handling async callbacks with QBit Reactive Microservices](https://github.com/MammatusTech/qbit-microservices-examples/wiki/Reactor-tutorial--%7C-reactively-handling-async-calls-with-QBit-Reactive-Microservices). Or just continue reading this tutorial series. 
+
+
+## TODO Info how to run the example
