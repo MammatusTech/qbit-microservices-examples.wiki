@@ -1,8 +1,6 @@
 If you are new to QBit. It might make more sense to skim the overview. We suggest reading the landing page of the [QBit Microservices Lib's wiki](https://github.com/advantageous/qbit/wiki) for a background on QBit. This will let you see the forrest while the tutorials are inspecting the trees. There is also a lot of documents linked to off of the wiki landing page as well as in the footer section of the tutorials.
 
 
-##In Progress
-
 ## QBit Microservices Java Lib RESTful - Part 3
 [Home](https://github.com/MammatusTech/qbit-microservices-examples/wiki) [<<Part 1](Getting-started-with-QBit-Microservice-Lib), [<Part 2](Getting-started-with-QBit-Microservices-Lib-Batteries-Included), Part 4 -- [-example code-](https://github.com/MammatusTech/qbit-microservices-examples/tree/master/hello-world) [-qbit docs-](https://github.com/advantageous/qbit/wiki)
 
@@ -989,3 +987,7 @@ $  curl http://localhost:8888/__stats/instance
 
 Remember that you can disable this local collection of stats (read the batteries included tutorial for more information).
 
+## Conclusion
+We covered how to expose a service by mapping the service and its methods to URIs.
+
+Next up we will show how to create a resourceful REST scheme.
