@@ -37,3 +37,5 @@ QBit is the Java microservice lib. QBit is a reactive programming lib for buildi
 [Java Microservices Consulting](http://www.mammatustech.com/java-microservices-consulting)
 
 [Microservices Training](http://www.mammatustech.com/java-reactive-microservice-training)
+
+[Introduction to Apache Spark](http://www.mammatustech.com/introduction-to-apache-spark)
