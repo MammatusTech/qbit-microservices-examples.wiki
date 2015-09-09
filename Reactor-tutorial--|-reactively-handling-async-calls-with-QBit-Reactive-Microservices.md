@@ -137,7 +137,7 @@ public class Reactor {
 
 ```
 
-You do not always need to create a callback via the Reactor. However, if you want to mutate the state of the `Service` based on a `ServiceQueue`, you will want to use a `Reactor`. Also the `Reactor` makes it convenient to have callbacks with timeouts. Those are the two use cases for the `Reactor`. You want to *enforce a timeout* or you want to *ensure that the callback executes on the same thread as the method calls and events so that the access to member variables of the service are thread safe*. 
+You do not always need to create a callback via the Reactor. However, if you want to mutate the state of the `Service` based on a `ServiceQueue`, you will want to use a `Reactor`. Also the `Reactor` makes it convenient to have callbacks with timeouts. Those are the two use cases for the `Reactor`. You want to *enforce a timeout* or you want to *ensure that the callback executes on the same thread as the method calls and events so that the access to member variables of the service are thread safe*. The `Reactor` is stateful and meant to be owned by a single service actor (`ServiceQueue`). You must call the `Reactor`s `process` method periodically, and it is usually a good idea to do this in a `@QueueCallback` handler that handles `limit` (batch size limit has been met for our method/event queue), `idle` (our method/event queue is doing nothing), and `empty` (our queue method/event queue is empty). 
 
 ## HRService and DepartmentRepo example using Reactor
 Let’s create a small example to show how it all ties in. 
