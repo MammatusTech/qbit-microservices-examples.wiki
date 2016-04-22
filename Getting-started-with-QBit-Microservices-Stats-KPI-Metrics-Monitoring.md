@@ -1,6 +1,6 @@
 # Microservices Monitoring
 
-## TBD
+## KPI Microservices Monitoring 
 [Home](https://github.com/MammatusTech/qbit-microservices-examples/wiki) [<<Part 1](Getting-started-with-QBit-Microservice-Lib), [<Part 2](Getting-started-with-QBit-Microservices-Lib-Batteries-Included), Part 3 -- [-example code-](https://github.com/MammatusTech/qbit-microservices-examples/tree/master/hello-world) [-qbit docs-](https://github.com/advantageous/qbit/wiki)
 
 ![Mammatus Tech](http://www.mammatustech.com/_/rsrc/1242100869097/config/app/images/customLogo/customLogo.gif?revision=6)
@@ -40,3 +40,342 @@ public interface MetricsCollector {
 }
 ```
 
+## Demonstrating using QBit metrics
+
+
+#### gradle.build
+```
+group 'qbit-ex'
+version '1.0-SNAPSHOT'
+apply plugin: 'java'
+apply plugin: 'application'
+mainClassName = "com.mammatustech.todo.TodoServiceMain"
+
+compileJava {
+    sourceCompatibility = 1.8
+}
+
+repositories {
+    mavenCentral()
+    mavenLocal()
+}
+
+dependencies {
+    testCompile group: 'junit', name: 'junit', version: '4.11'
+   
+    /* Used for reactive Java programming. */ 
+    compile 'io.advantageous.reakt:reakt:2.5.0.RELEASE'
+   
+    /* Used to simplify QBit config and for integration with Consul, StatsD, Heroku, etc. */
+    compile group: 'io.advantageous.qbit', name: 'qbit-admin', version: '1.3.0.RELEASE'
+   
+    /* Vertx is used as the network driver for QBit. */
+    compile group: 'io.advantageous.qbit', name: 'qbit-vertx', version: '1.3.0.RELEASE'
+
+}
+```
+
+The easiest way to setup StatsD is to use Docker. Docker is a great tool for development,
+ and using Docker with Nomad, CoreOS, Mesosphere/Marathon, etc. is a great way to deploy
+Docker containers, but at a minimum you should be using the Docker tools for development.
+
+Set up the StatsD server stack by using this [public docker container](https://hub.docker.com/r/samuelebistoletti/docker-statsd-influxdb-grafana/).
+
+[StatsD is a protocol](https://github.com/advantageous/qbit/wiki/%5BZ-Blog%5D-StatsD-and-QBit) that you can send KPI messages to over UDP. Digital Ocean has a really nice [description of StatsD](https://www.digitalocean.com/community/tutorials/an-introduction-to-tracking-statistics-with-graphite-statsd-and-collectd).
+
+QBit ships with StatsD support in the ***qbit-admin lib*** (jar). It has done this for a long time.
+
+```java
+final URI statsdURI = URI.create("udp://192.168.99.100:8125");
+```
+
+
+```java
+
+        managedServiceBuilder.getStatsDReplicatorBuilder().setHost(host).setPort(port);
+        managedServiceBuilder.setEnableStatsD(true);
+
+```
+
+
+```java
+        StatsCollector statsCollector = managedServiceBuilder.createStatsCollector();
+
+        /* Start the service. */
+        managedServiceBuilder.addEndpointService(new TodoService(reactor, statsCollector))
+```
+
+The QBit StatsCollector interface extends the Metrik MetricsCollector interface.
+
+Using the StatsCollector.
+
+Then we just need to use it.
+
+```java
+
+@RequestMapping("/todo-service")
+public class TodoService {
+...
+        /** Send stat count i.am.alive every three seconds.  */
+        this.reactor.addRepeatingTask(Duration.ofSeconds(3),
+                () -> statsCollector.increment("todoservice.i.am.alive"));
+        
+```
+
+```java
+
+    @RequestMapping(value = "/todo", method = RequestMethod.POST)
+    public void add(final Callback<Boolean> callback, final Todo todo) {
+
+        /** Send KPI add.called every time the add method gets called. */
+        statsCollector.increment("todoservice.add.called");
+        todoMap.put(todo.getId(), todo);
+        callback.accept(true);
+    }
+```
+
+
+```java
+
+    @RequestMapping(value = "/todo", method = RequestMethod.DELETE)
+    public void remove(final Callback<Boolean> callback, final @RequestParam("id") String id) {
+
+        /** Send KPI add.removed every time the remove method gets called. */
+        statsCollector.increment("todoservice.remove.called");
+        Todo remove = todoMap.remove(id);
+        callback.accept(remove!=null);
+
+    }
+
+```
+
+
+```java
+    @QueueCallback({EMPTY, IDLE, LIMIT})
+    public void process() {
+        reactor.process();
+    }
+
+```
+
+## Complete example
+
+```java
+package com.mammatustech.todo;
+
+public class Todo {
+
+    private  String id;
+
+    private final String name;
+    private final String description;
+    private final long createTime;
+
+    public Todo(String name, String description, long createTime) {
+        this.name = name;
+        this.description = description;
+        this.createTime = createTime;
+
+        this.id = name + "::" + createTime;
+    }
+
+
+    public String getId() {
+        if (id == null) {
+            this.id = name + "::" + createTime;
+        }
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public long getCreateTime() {
+        return createTime;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+
+        Todo todo = (Todo) o;
+
+        if (createTime != todo.createTime) return false;
+        return !(name != null ? !name.equals(todo.name) : todo.name != null);
+
+    }
+
+    @Override
+    public int hashCode() {
+        int result = name != null ? name.hashCode() : 0;
+        result = 31 * result + (int) (createTime ^ (createTime >>> 32));
+        return result;
+    }
+}
+
+```
+
+```java
+package com.mammatustech.todo;
+
+import io.advantageous.qbit.annotation.*;
+import io.advantageous.qbit.reactive.Callback;
+import io.advantageous.qbit.service.stats.StatsCollector;
+import io.advantageous.reakt.reactor.Reactor;
+
+import java.time.Duration;
+import java.util.*;
+
+import static io.advantageous.qbit.annotation.QueueCallbackType.*;
+
+
+@RequestMapping("/todo-service")
+public class TodoService {
+
+
+    private final Map<String, Todo> todoMap = new TreeMap<>();
+
+    /** Used to manage callbacks and such. */
+    private final Reactor reactor;
+
+    /** Stats Collector for KPIs. */
+    private final StatsCollector statsCollector;
+
+    public TodoService(Reactor reactor, StatsCollector statsCollector) {
+        this.reactor = reactor;
+        this.statsCollector = statsCollector;
+
+        /** Send stat count i.am.alive every three seconds.  */
+        this.reactor.addRepeatingTask(Duration.ofSeconds(3),
+                () -> statsCollector.increment("todoservice.i.am.alive"));
+
+        this.reactor.addRepeatingTask(Duration.ofSeconds(1), statsCollector::clientProxyFlush);
+    }
+
+
+    @RequestMapping(value = "/todo", method = RequestMethod.POST)
+    public void add(final Callback<Boolean> callback, final Todo todo) {
+
+        /** Send KPI add.called every time the add method gets called. */
+        statsCollector.increment("todoservice.add.called");
+        todoMap.put(todo.getId(), todo);
+        callback.accept(true);
+    }
+
+
+
+    @RequestMapping(value = "/todo", method = RequestMethod.DELETE)
+    public void remove(final Callback<Boolean> callback, final @RequestParam("id") String id) {
+
+        /** Send KPI add.removed every time the remove method gets called. */
+        statsCollector.increment("todoservice.remove.called");
+        Todo remove = todoMap.remove(id);
+        callback.accept(remove!=null);
+
+    }
+
+
+
+    @RequestMapping(value = "/todo", method = RequestMethod.GET)
+    public void list(final Callback<ArrayList<Todo>> callback) {
+
+        /** Send KPI add.list every time the list method gets called. */
+        statsCollector.increment("todoservice.list.called");
+
+        callback.accept(new ArrayList<>(todoMap.values()));
+    }
+
+
+    @QueueCallback({EMPTY, IDLE, LIMIT})
+    public void process() {
+        reactor.process();
+    }
+
+
+}
+
+```
+
+
+```java
+
+package com.mammatustech.todo;
+
+
+import io.advantageous.qbit.admin.ManagedServiceBuilder;
+import io.advantageous.qbit.service.stats.StatsCollector;
+import io.advantageous.reakt.reactor.Reactor;
+
+import java.net.URI;
+import java.time.Duration;
+import java.util.Objects;
+
+public class TodoServiceMain {
+
+
+    public static void main(final String... args) throws Exception {
+
+        //To test locally use https://hub.docker.com/r/samuelebistoletti/docker-statsd-influxdb-grafana/
+        final URI statsdURI = URI.create("udp://192.168.99.100:8125");
+
+        //For timer
+        final Reactor reactor = Reactor.reactor();
+
+
+        /* Create the ManagedServiceBuilder which manages a clean shutdown, health, stats, etc. */
+        final ManagedServiceBuilder managedServiceBuilder =
+                ManagedServiceBuilder.managedServiceBuilder()
+                        .setRootURI("/v1") //Defaults to services
+                        .setPort(8888); //Defaults to 8080 or environment variable PORT
+
+        enableStatsD(managedServiceBuilder, statsdURI);
+
+        StatsCollector statsCollector = managedServiceBuilder.createStatsCollector();
+
+
+
+        /* Start the service. */
+        managedServiceBuilder.addEndpointService(new TodoService(reactor, statsCollector)) //Register TodoService
+                .getEndpointServerBuilder()
+                .build().startServer();
+
+        /* Start the admin builder which exposes health end-points and swagger meta data. */
+        managedServiceBuilder.getAdminBuilder().build().startServer();
+
+        System.out.println("Todo Server and Admin Server started");
+
+    }
+
+    /**
+     * Enable Stats D.
+     *
+     * @param host statsD host
+     * @param port statsD port
+     */
+    public static void enableStatsD(ManagedServiceBuilder managedServiceBuilder, String host, int port) {
+        if (port < 1) throw new IllegalStateException("StatsD port must be set");
+        Objects.requireNonNull(host, "StatsD Host cannot be null");
+        if (host.isEmpty()) throw new IllegalStateException("StatsD Host name must not be empty");
+        managedServiceBuilder.getStatsDReplicatorBuilder().setHost(host).setPort(port);
+        managedServiceBuilder.setEnableStatsD(true);
+    }
+
+    /**
+     * Enable Stats D.
+     *
+     * @param uri for statsd
+     */
+    public static void enableStatsD(ManagedServiceBuilder managedServiceBuilder, URI uri) {
+        if (!uri.getScheme().equals("udp")) throw new IllegalStateException("Scheme must be udp");
+        enableStatsD(managedServiceBuilder, uri.getHost(), uri.getPort());
+    }
+}
+
+
+```
