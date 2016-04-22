@@ -16,9 +16,10 @@ To summarize Microservices Monitoring is:
 
 QBit has support for ELK/Splunk by providing support for [MDC](http://rick-hightower.blogspot.com/2015/11/qbit-microservices-lib-mdc-logging.html). QBit has support for systems that can monitor health like Mesosphere/Marathon, Heroku, Consul, Nomad, etc. by having an internal health system that ***service actors*** all check in with that then gets rolled up to other systems like Mesosphere/Marathon, Heroku, Consul, Nomad, etc.
 
-This tutorial we are going to cover KPI monitoring which is sometimes called Metrics Monitoring or Stats Monitoring. KPI stands for Key Performance Indicators. 
+In this tutorial we are going to just cover KPI monitoring for microservices which is sometimes called Metrics Monitoring or Stats Monitoring. KPI stands for Key Performance Indicators. 
 
-At the heart of the QBit KPI system is the Metrics collector. QBit uses the [Metrik interface](https://github.com/advantageous/metrik) for tracking Microservice KPIs.
+At the heart of the QBit KPI system is the Metrics collector. QBit uses the 
+[Metrik interface](https://github.com/advantageous/metrik) for tracking Microservice KPIs.
 
 #### Interface for tracking KPIs
 ```java
@@ -40,7 +41,16 @@ public interface MetricsCollector {
 }
 ```
 
+We are recording counts per time period, current level or gauge at this instance in time and timings which is how long did something take. 
+
 ## Demonstrating using QBit metrics
+
+This guide assumes you have read through the main overview of QBit and have
+gone through the first tutorials, but you should be able to follow along
+if you have not, you just will be able to follow along better if you 
+read the docs (at least skimmed) and went through the first set of tutorials.
+
+Let's show it. First we need to build. Use Gradle as follows:
 
 
 #### gradle.build
@@ -75,29 +85,77 @@ dependencies {
 }
 ```
 
+In this example we will use StatsD but QBit is not limited to StatsD for microservice KPI monitoring.
+[StatsD is a protocol](https://github.com/advantageous/qbit/wiki/%5BZ-Blog%5D-StatsD-and-QBit) that you can send KPI messages to over UDP. Digital Ocean has a really nice [description of StatsD](https://www.digitalocean.com/community/tutorials/an-introduction-to-tracking-statistics-with-graphite-statsd-and-collectd).
+
 The easiest way to setup StatsD is to use Docker. Docker is a great tool for development,
  and using Docker with Nomad, CoreOS, Mesosphere/Marathon, etc. is a great way to deploy
 Docker containers, but at a minimum you should be using the Docker tools for development.
 
 Set up the StatsD server stack by using this [public docker container](https://hub.docker.com/r/samuelebistoletti/docker-statsd-influxdb-grafana/).
 
-[StatsD is a protocol](https://github.com/advantageous/qbit/wiki/%5BZ-Blog%5D-StatsD-and-QBit) that you can send KPI messages to over UDP. Digital Ocean has a really nice [description of StatsD](https://www.digitalocean.com/community/tutorials/an-introduction-to-tracking-statistics-with-graphite-statsd-and-collectd).
-
 QBit ships with StatsD support in the ***qbit-admin lib*** (jar). It has done this for a long time.
 
+We will connect to StatsD with this URI.
+
+#### URI to connect to with StatsD
 ```java
 final URI statsdURI = URI.create("udp://192.168.99.100:8125");
 ```
 
+Depending on how you have Docker setup, your URI might look a bit different.
+If you are running Docker tools with a Mac, then that should be your URI.
+(On Linux the above IO is likely to be localhost not 192.168.99.100, go through the docker tool
+tutorials if you are lost at this point. It will be worth your time. I promise. I promise.invoke promise.)
 
+If you have not already followed the instructions at [statsD, grafana, influxdb docker container docs](https://hub.docker.com/r/samuelebistoletti/docker-statsd-influxdb-grafana/), do so now.
+
+ 
+#### Running Docker
+```
+docker run -d \
+  --name docker-statsd-influxdb-grafana \
+  -p 3003:9000 \
+  -p 3004:8083 \
+  -p 8086:8086 \
+  -p 22022:22 \
+  -p 8125:8125/udp \
+  samuelebistoletti/docker-statsd-influxdb-grafana
+```
+
+The above yields
+
+#### Servers
+```
+Host        Port        Service
+
+3003        9000            grafana        to see the results
+8086        8086            influxdb       to store the results 
+3004        8083            influxdb-admin to query the results
+8125        8125            statsd         server that listens to statsD UPD messages
+22022       22              sshd
+```
+
+If you want to see the metrics and see if this is working, 
+go through the [influxDB tutorial](https://docs.influxdata.com/influxdb/v0.8/introduction/getting_started/) and look around at the measurements
+with the influx-admin. Influx is a time series database. 
+Grafana allows you to see pretty graphs and charts of the microservice KPIs that
+we are collecting.  You will want to [learn grafana](http://docs.grafana.org/guides/gettingstarted/) as well.
+
+
+We use the host and port of the URI to connect to the StatsD daemon that is running on the docker container.
+
+#### Setting up StatsD by using QBit managedServiceBuilder
 ```java
 
         managedServiceBuilder.getStatsDReplicatorBuilder().setHost(host).setPort(port);
         managedServiceBuilder.setEnableStatsD(true);
 
 ```
+We covered using and setting up the `managedServiceBuilder` in the first tutorials, 
+and the complete code listing is below.
 
-
+#### Use the managedServiceBuilder to create the StatsCollector/MetricsCollector
 ```java
         StatsCollector statsCollector = managedServiceBuilder.createStatsCollector();
 
@@ -105,12 +163,18 @@ final URI statsdURI = URI.create("udp://192.168.99.100:8125");
         managedServiceBuilder.addEndpointService(new TodoService(reactor, statsCollector))
 ```
 
-The QBit StatsCollector interface extends the Metrik MetricsCollector interface.
+The QBit `StatsCollector` interface extends the Metrik `MetricsCollector` interface (from QBit 1.5 onwards).
 
-Using the StatsCollector.
+## Using the StatsCollector.
 
 Then we just need to use it.
 
+
+#### Using the StatsCollector to collect KPIs about our service
+
+For kicks, we track the KPI `todoservice.i.am.alive` every three seconds.
+
+#### Tracking KPI i.am.am.alive
 ```java
 
 @RequestMapping("/todo-service")
@@ -122,6 +186,8 @@ public class TodoService {
         
 ```
 
+
+#### Tracking calls to add method
 ```java
 
     @RequestMapping(value = "/todo", method = RequestMethod.POST)
@@ -135,6 +201,7 @@ public class TodoService {
 ```
 
 
+#### Tracking calls to remove method
 ```java
 
     @RequestMapping(value = "/todo", method = RequestMethod.DELETE)
@@ -149,7 +216,7 @@ public class TodoService {
 
 ```
 
-
+#### Managing callbacks and repeating tasks
 ```java
     @QueueCallback({EMPTY, IDLE, LIMIT})
     public void process() {
@@ -160,6 +227,8 @@ public class TodoService {
 
 ## Complete example
 
+
+#### Todo.java
 ```java
 package com.mammatustech.todo;
 
@@ -221,6 +290,7 @@ public class Todo {
 
 ```
 
+#### TodoService.java to show tracking KPIs.
 ```java
 package com.mammatustech.todo;
 
@@ -302,7 +372,7 @@ public class TodoService {
 
 ```
 
-
+#### TodoServiceMain.java showing how to configure StatsD QBit for MicroService KPI tracking
 ```java
 
 package com.mammatustech.todo;
