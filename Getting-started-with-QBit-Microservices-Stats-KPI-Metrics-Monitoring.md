@@ -6,7 +6,9 @@
 ![Mammatus Tech](http://www.mammatustech.com/_/rsrc/1242100869097/config/app/images/customLogo/customLogo.gif?revision=6)
 
 
-There has been a lot written on the subject of [Microservices Monitoring](http://www.mammatustech.com/Home/reactive-microservices-monitoring). Monitoring is a bit of an overloaded term. There is service health monitoring, which can be done with tools like Mesosphere/Marathon, Nomad, Consul, etc. There is also KPI monitoring, which are done with tools like Grafana, Graphite, InfluxDB, StatsD, etc. Then there is also log monitoring and search with tools like the ELK stack (elastic-search, LogStash and Kibana) where you can easily trace logs down to the requests or client ID in a request header. And, then there is system monitoring (JVM, slow query logs, network traffic, etc.), with tools like SystemD, and more. You will want all of this when you are doing Microservices Development. The more insight you have into your system, the easier it will be to debug. Microservices imply async distributed development. Doing async distributed development without monitoring is like running with scissors. 
+There has been a lot written on the subject of [Microservices Monitoring](http://www.mammatustech.com/Home/reactive-microservices-monitoring). Monitoring is a bit of an overloaded term. There is service health monitoring, which can be done with tools like Mesosphere/Marathon, Nomad, Consul, etc. There is also KPI monitoring, which is done with tools like Grafana, Graphite, InfluxDB, StatsD, etc. Then there is log monitoring and search with tools like the ELK stack (elastic-search, LogStash and Kibana) and Splunk, where you can easily trace logs down to the requests or client ID in a request header. And, then there is system monitoring (JVM, slow query logs, network traffic, etc.), with tools like SystemD, and more. You will want all of this when you are doing Microservices Development. 
+
+The more insight you have into your system, the easier it will be to support and debug. Microservices imply async distributed development. Doing async distributed development without monitoring is like running with scissors. 
 
 To summarize Microservices Monitoring is:
 * KPI Monitoring (e.g., StatsD, Grafana, Graphite, InfluxDB, etc.)
@@ -14,14 +16,14 @@ To summarize Microservices Monitoring is:
 * Log monitoring (e.g., ELK stack, Splunk, etc.)
 
 
-QBit has support for ELK/Splunk by providing support for [MDC](http://rick-hightower.blogspot.com/2015/11/qbit-microservices-lib-mdc-logging.html). QBit has support for systems that can monitor health like Mesosphere/Marathon, Heroku, Consul, Nomad, etc. by having an internal health system that ***service actors*** all check in with that then gets rolled up to other systems like Mesosphere/Marathon, Heroku, Consul, Nomad, etc.
+QBit has support for ELK/Splunk by providing support for [MDC](http://rick-hightower.blogspot.com/2015/11/qbit-microservices-lib-mdc-logging.html). QBit has support for systems that can monitor health like Mesosphere/Marathon, Heroku, Consul, Nomad, etc. by having an internal health system that QBit ***service actors*** all check-in with that then gets rolled up to other systems like Mesosphere/Marathon, Heroku, Consul, Nomad, etc.
 
-In this tutorial we are going to just cover KPI monitoring for microservices which is sometimes called Metrics Monitoring or Stats Monitoring. KPI stands for Key Performance Indicators. 
+In this tutorial we are going to just cover KPI monitoring for microservices which is sometimes called Metrics Monitoring or Stats Monitoring. KPI stands for Key Performance Indicators. These are the things you really care about to see if your system is up and running, and how hard it is getting hit, and how it is performing.
 
 At the heart of the QBit KPI system is the Metrics collector. QBit uses the 
 [Metrik interface](https://github.com/advantageous/metrik) for tracking Microservice KPIs.
 
-#### Interface for tracking KPIs
+#### Metrik Interface for tracking KPIs
 ```java
 public interface MetricsCollector {
 
@@ -45,8 +47,7 @@ We are recording counts per time period, current level or gauge at this instance
 
 ## Demonstrating using QBit metrics
 
-This guide assumes you have read through the main overview of QBit and have
-gone through the first tutorials, but you should be able to follow along
+This guide assumes you have read through the [main overview of QBit](http://advantageous.github.io/qbit/) and have gone through the first tutorials, but you should be able to follow along
 if you have not, you just will be able to follow along better if you 
 read the docs (at least skimmed) and went through the first set of tutorials.
 
@@ -85,7 +86,11 @@ dependencies {
 }
 ```
 
-In this example we will use StatsD but QBit is not limited to StatsD for microservice KPI monitoring.
+Read the comments in all of the code listings. 
+
+In this example we will use StatsD but QBit is not limited to StatsD for Microservice KPI monitoring.
+In fact QBit can do amazing things with its StatsService like clustered rate limiting based on OAuth header info, but that is beyond this tutorial. 
+
 [StatsD is a protocol](https://github.com/advantageous/qbit/wiki/%5BZ-Blog%5D-StatsD-and-QBit) that you can send KPI messages to over UDP. Digital Ocean has a really nice [description of StatsD](https://www.digitalocean.com/community/tutorials/an-introduction-to-tracking-statistics-with-graphite-statsd-and-collectd).
 
 The easiest way to setup StatsD is to use Docker. Docker is a great tool for development,
