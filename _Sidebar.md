@@ -12,4 +12,5 @@
 * [RESTful APIs](https://github.com/MammatusTech/qbit-microservices-examples/wiki/QBit-Microservices-Java-Lib-RESTful)
 * [Rsourceful REST](https://github.com/MammatusTech/qbit-microservices-examples/wiki/QBit-Resourceful-RESTful-Microservices)
 * [Microservices Reactor](https://github.com/MammatusTech/qbit-microservices-examples/wiki/Reactor-tutorial--%7C-reactively-handling-async-calls-with-QBit-Reactive-Microservices)
+* [Reakt Promises and QBit](https://github.com/MammatusTech/qbit-microservices-examples/wiki/QBit's-Reakt-Promise,-Callback-Support)
 * [Working with JSON maps and lists](https://github.com/MammatusTech/qbit-microservices-examples/wiki/QBit,-Microservices-REST-lib,-working-with-Map-String,-Object--for-types)
