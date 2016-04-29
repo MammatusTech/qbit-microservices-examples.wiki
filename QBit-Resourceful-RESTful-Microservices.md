@@ -46,6 +46,7 @@ There are other annotations that work the same way except the HTTP method is in 
 
 You could rewrite the last examples like this.
 
+#### Using the @POST, @PUT, @GET 
 ```java
 
     @GET("/department/")
