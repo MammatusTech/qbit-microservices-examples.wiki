@@ -1,5 +1,76 @@
+You can build resourceful REST URIs using @RequestMapping.
 
-## In progress
+Typically you use HTTP GET to get a list of something and if you are returning more than one then the 
+URI path should end with `/` as follows:
+
+#### @RequestMapping("/department/")
+```java
+    @RequestMapping("/department/")
+    public List<Department> getDepartments() {
+
+```
+
+To add to a list, you would use a PUT or a POST. PUT is generally used for updates, and POST is used to create.
+If you were editing an object at a give ID you would use a PUT, but if you were adding a new item to a list, you would use a PUT to update a list or a POST to create an item. Dealers choice.
+
+#### @RequestMapping(value = "/department/{departmentId}/", method = RequestMethod.POST)
+```java
+@RequestMapping(value = "/department/{departmentId}/", method = RequestMethod.POST)
+public boolean addDepartment(@PathVariable("departmentId") Integer departmentId,
+                                  final Department department) {
+
+```
+
+You could easily get into a long drawn out argument about which to use PUT or POST in the above scenario, because
+you are updating the list (adding an item to it), but you are creating a department. Just remember POST for create, and PUT for update. 
+
+To get a single employee, you could use a path param. Some say that path params are nice for people and search
+engines, I say ok dude. 
+
+#### Using a path param @RequestMapping(value = "/department/{departmentId}/employee/{employeeId}", method = RequestMethod.GET)
+    
+```java
+    @RequestMapping(value = "/department/{departmentId}/employee/{employeeId}", method = RequestMethod.GET)
+    public Employee getEmployee(@PathVariable("departmentId") Integer departmentId,
+                                @PathVariable("employeeId") Long employeeId) {
+
+```
+
+HTTP GET is the default, but you can specify it as we did above. 
+
+There are other annotations that work the same way except the HTTP method is in the name of the param.
+
+* @POST
+* @PUT
+* @GET
+
+You could rewrite the last examples like this.
+
+```java
+
+    @GET("/department/")
+    public List<Department> getDepartments() {
+
+...
+    @POST(value = "/department/{departmentId}/")
+    public boolean addDepartment(@PathVariable("departmentId") Integer departmentId,
+                                  final Department department) {
+
+
+...
+
+
+    @GET(value = "/department/{departmentId}/employee/{employeeId}")
+    public Employee getEmployee(@PathVariable("departmentId") Integer departmentId,
+                                @PathVariable("employeeId") Long employeeId) {
+
+```
+
+Making the method name also be the annotation name makes things a bit more compact, and 
+a bit easier to read. 
+
+Here are some more Resourceful REST examples in QBit to ponder. 
+
 #### Resource based RESTful API for Microservices
 ```java
 package com.mammatustech.hr;
