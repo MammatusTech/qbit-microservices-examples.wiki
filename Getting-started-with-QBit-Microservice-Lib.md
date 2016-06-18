@@ -18,13 +18,16 @@ Learn gradle.
 
 #### Setup gradle build file
 ```groovy
-
 group 'qbit-ex'
 version '1.0-SNAPSHOT'
+
 apply plugin: 'java'
+
 apply plugin: 'application'
 
+
 mainClassName = "com.mammatustech.HelloWorldService"
+
 
 compileJava {
     sourceCompatibility = 1.8
@@ -37,12 +40,14 @@ repositories {
 
 dependencies {
     testCompile group: 'junit', name: 'junit', version: '4.11'
-    compile group: 'io.advantageous.qbit', name: 'qbit-admin', 
-                                                 version: '0.9.0-M1'
-    compile group: 'io.advantageous.qbit', name: 'qbit-vertx', 
-                                                 version: '0.9.0-M1'
-
+    compile 'io.advantageous.qbit:qbit-admin:1.10.0.RELEASE'
+    compile 'io.advantageous.qbit:qbit-vertx:1.10.0.RELEASE'
 }
+
+task wrapper(type: Wrapper) {
+    gradleVersion = '2.14'
+}
+
 ```
 
 [Look for the latest official release here of the QBit Microservice lib.](http://search.maven.org/#search%7Cga%7C1%7Cg%3A%22io.advantageous.qbit%22)
@@ -50,13 +55,10 @@ dependencies {
 #### Java code for hello world QBit
 
 ```java
-package com.mammatustech;
-
-import io.advantageous.qbit.admin.ManagedServiceBuilder;
-import io.advantageous.qbit.annotation.RequestMapping;
 
 @RequestMapping("/hello")
 public class HelloWorldService {
+
 
     @RequestMapping("/hello")
     public String hello() {
@@ -65,15 +67,26 @@ public class HelloWorldService {
 
     public static void main(final String... args) {
         final ManagedServiceBuilder managedServiceBuilder =
-                ManagedServiceBuilder.managedServiceBuilder()
-                                     .setRootURI("/root");
+                managedServiceBuilder()
+                        .setRootURI("/root");
+
+
+        managedServiceBuilder.getContextMetaBuilder().setTitle("Hello World");
+
 
         /* Start the service. */
         managedServiceBuilder.addEndpointService(new HelloWorldService())
                 .getEndpointServerBuilder()
                 .build().startServer();
 
+        /* Start the admin builder which exposes health end-points and meta data. */
+        managedServiceBuilder.getAdminBuilder().build().startServer();
+
+        System.out.println("Servers started");
+
+
     }
+
 }
 ```
 
@@ -94,15 +107,16 @@ $ curl http://localhost:8080/root/hello/hello
 #### Hit the app a lot with wrk
 
 ```sh
-$ wrk -d 5s -t 2 -c 1000 http://localhost:8080/root/hello/hello
+$ $ wrk -d 5s -t 2 -c 1000 http://localhost:8080/root/hello/hello
 Running 5s test @ http://localhost:8080/root/hello/hello
   2 threads and 1000 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency    17.65ms   22.96ms 427.36ms   97.57%
-    Req/Sec    33.33k     7.75k   43.10k    75.00%
-  319154 requests in 5.06s, 28.00MB read
-Requests/sec:  63083.97
-Transfer/sec:      5.53MB
+    Latency     7.61ms    3.63ms 100.14ms   94.50%
+    Req/Sec    37.61k     8.21k   44.38k    90.00%
+  374118 requests in 5.03s, 32.82MB read
+  Socket errors: connect 0, read 913, write 2, timeout 0
+Requests/sec:  74415.93
+Transfer/sec:      6.53MB
 ```
 [Find out more about wrk](https://github.com/wg/wrk).
 
