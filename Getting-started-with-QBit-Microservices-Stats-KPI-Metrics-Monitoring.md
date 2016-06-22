@@ -60,9 +60,15 @@ Let's show it. First we need to build. Use Gradle as follows:
 ```
 group 'qbit-ex'
 version '1.0-SNAPSHOT'
+
 apply plugin: 'java'
+
+
 apply plugin: 'application'
+
+
 mainClassName = "com.mammatustech.todo.TodoServiceMain"
+
 
 compileJava {
     sourceCompatibility = 1.8
@@ -75,16 +81,14 @@ repositories {
 
 dependencies {
     testCompile group: 'junit', name: 'junit', version: '4.11'
-   
-    /* Used for reactive Java programming. */ 
-    compile 'io.advantageous.reakt:reakt:2.5.0.RELEASE'
-   
-    /* Used to simplify QBit config and for integration with Consul, StatsD, Heroku, etc. */
-    compile group: 'io.advantageous.qbit', name: 'qbit-admin', version: '1.3.0.RELEASE'
-   
-    /* Vertx is used as the network driver for QBit. */
-    compile group: 'io.advantageous.qbit', name: 'qbit-vertx', version: '1.3.0.RELEASE'
+    compile 'io.advantageous.reakt:reakt:2.8.17'
+    compile 'io.advantageous.qbit:qbit-admin:1.10.0.RELEASE'
+    compile 'io.advantageous.qbit:qbit-vertx:1.10.0.RELEASE'
+}
 
+
+dependencies {
+    testCompile group: 'junit', name: 'junit', version: '4.11'
 }
 ```
 
@@ -112,7 +116,7 @@ final URI statsdURI = URI.create("udp://192.168.99.100:8125");
 
 Depending on how you have Docker setup, your URI might look a bit different.
 If you are running Docker tools with a Mac, then that should be your URI.
-(On Linux the above IO is likely to be localhost not 192.168.99.100, go through the docker tool
+(On Linux the above IO is likely to be `localhost` not `192.168.99.100`, go through the docker tool
 tutorials if you are lost at this point. It will be worth your time. I promise. I promise.invoke promise.)
 
 If you have not already followed the instructions at [statsD, grafana, influxdb docker container docs](https://hub.docker.com/r/samuelebistoletti/docker-statsd-influxdb-grafana/), do so now.
@@ -154,15 +158,16 @@ We use the host and port of the URI to connect to the StatsD daemon that is runn
 
 #### Setting up StatsD by using QBit managedServiceBuilder
 ```java
-
-        managedServiceBuilder.getStatsDReplicatorBuilder().setHost(host).setPort(port);
-        managedServiceBuilder.setEnableStatsD(true);
+       ...
+        managedServiceBuilder.enableStatsD(URI.create("udp://192.168.99.100:8125"));
+        managedServiceBuilder.getContextMetaBuilder().setTitle("TodoMicroService");
 
 ```
 We covered using and setting up the `managedServiceBuilder` in the first tutorials, 
-and the complete code listing is below.
+and the complete code listing is below. You could use `managedServiceBuilder` to create
+a `statsCollector` as follows:
 
-#### Use the managedServiceBuilder to create the StatsCollector/MetricsCollector
+#### You could do this... managedServiceBuilder to create the StatsCollector/MetricsCollector
 ```java
         StatsCollector statsCollector = managedServiceBuilder.createStatsCollector();
 
@@ -170,7 +175,20 @@ and the complete code listing is below.
         managedServiceBuilder.addEndpointService(new TodoService(reactor, statsCollector))
 ```
 
+Since services typically deal with the health system, the reactor (callback management, tasks management, repeating tasks) and the stats collector we created a ServiceManagementBundle that is a facade over the health system, stats, and the reactor. 
+
+
+#### Better way to work with stats, health and the reactor
+```java
+
+        /** Create the management bundle for this service. */
+        final ServiceManagementBundle serviceManagementBundle =
+                serviceManagementBundleBuilder().setServiceName("TodoServiceImpl")
+                        .setManagedServiceBuilder(managedServiceBuilder).build();
+```
+
 The QBit `StatsCollector` interface extends the Metrik `MetricsCollector` interface (from QBit 1.5 onwards).
+`ServiceManagementBundle` has a stats method that returns a `StatsCollector` as well as common facade methods on the  `ServiceManagementBundle`
 
 ## Using the StatsCollector.
 
@@ -185,43 +203,56 @@ For kicks, we track the KPI `todoservice.i.am.alive` every three seconds.
 ```java
 
 @RequestMapping("/todo-service")
-public class TodoService {
-...
+public class TodoServiceImpl implements TodoService {
+
+
+    private final Map<String, Todo> todoMap = new TreeMap<>();
+
+    private final ServiceManagementBundle mgmt;
+
+    public TodoServiceImpl(ServiceManagementBundle mgmt) {
+        this.mgmt = mgmt;
         /** Send stat count i.am.alive every three seconds.  */
-        this.reactor.addRepeatingTask(Duration.ofSeconds(3),
-                () -> statsCollector.increment("todoservice.i.am.alive"));
-        
+        mgmt.reactor().addRepeatingTask(Duration.ofSeconds(3),
+                () -> mgmt.increment("i.am.alive"));
+
+    }
 ```
 
 
 #### Tracking calls to add method
 ```java
-
-    @RequestMapping(value = "/todo", method = RequestMethod.POST)
-    public void add(final Callback<Boolean> callback, final Todo todo) {
-
-        /** Send KPI add.called every time the add method gets called. */
-        statsCollector.increment("todoservice.add.called");
-        todoMap.put(todo.getId(), todo);
-        callback.accept(true);
+    @Override
+    @POST(value = "/todo")
+    public Promise<Boolean> addTodo(final Todo todo) {
+        return invokablePromise(promise -> {
+            /** Send KPI addTodo called every time the addTodo method gets called. */
+            mgmt.increment("addTodo.called");
+            todoMap.put(todo.getId(), todo);
+            promise.accept(true);
+        });
     }
+
 ```
 
 
 #### Tracking calls to remove method
 ```java
-
-    @RequestMapping(value = "/todo", method = RequestMethod.DELETE)
-    public void remove(final Callback<Boolean> callback, final @RequestParam("id") String id) {
-
-        /** Send KPI add.removed every time the remove method gets called. */
-        statsCollector.increment("todoservice.remove.called");
-        Todo remove = todoMap.remove(id);
-        callback.accept(remove!=null);
-
+    @Override
+    @DELETE(value = "/todo")
+    public final Promise<Boolean> removeTodo(final @RequestParam("id") String id) {
+        return invokablePromise(promise -> {
+            /** Send KPI addTodo.removed every time the removeTodo method gets called. */
+            mgmt.increment("removeTodo.called");
+            todoMap.remove(id);
+            promise.accept(true);
+        });
     }
 
+
 ```
+
+You can register repeating tasks with @QueueCallback as follows:
 
 #### Managing callbacks and repeating tasks
 ```java
@@ -230,6 +261,20 @@ public class TodoService {
         reactor.process();
     }
 
+```
+
+But you do not need to if you use the `serviceManagementBundle`. 
+Just specify it when you add the service to the `managedServiceBuilder`.
+
+#### Adding service to managedServiceBuilder with a serviceManagementBundle
+```java
+
+        /* Start the service. */
+        managedServiceBuilder
+                //Register TodoServiceImpl
+                .addEndpointServiceWithServiceManagmentBundle(todoService, serviceManagementBundle)
+                //Build and start the server.
+                .startApplication();
 ```
 
 ## Complete example
@@ -297,81 +342,125 @@ public class Todo {
 
 ```
 
-#### TodoService.java to show tracking KPIs.
+#### TodoServiceImpl.java to show tracking KPIs.
 ```java
 package com.mammatustech.todo;
 
-import io.advantageous.qbit.annotation.*;
-import io.advantageous.qbit.reactive.Callback;
-import io.advantageous.qbit.service.stats.StatsCollector;
-import io.advantageous.reakt.reactor.Reactor;
+import io.advantageous.qbit.admin.ServiceManagementBundle;
+import io.advantageous.qbit.annotation.RequestMapping;
+import io.advantageous.qbit.annotation.RequestMethod;
+import io.advantageous.qbit.annotation.RequestParam;
+import io.advantageous.qbit.annotation.http.DELETE;
+import io.advantageous.qbit.annotation.http.GET;
+import io.advantageous.qbit.annotation.http.POST;
+import io.advantageous.reakt.promise.Promise;
 
 import java.time.Duration;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.TreeMap;
 
-import static io.advantageous.qbit.annotation.QueueCallbackType.*;
+import static io.advantageous.reakt.promise.Promises.invokablePromise;
 
 
+/**
+ * Default port for admin is 7777.
+ * Default port for main endpoint is 8888.
+ * <p>
+ * <pre>
+ * <code>
+ *
+ *     Access the service:
+ *
+ *    $ curl http://localhost:8888/v1/...
+ *
+ *
+ *     To see swagger file for this service:
+ *
+ *    $ curl http://localhost:7777/__admin/meta/
+ *
+ *     To see health for this service:
+ *
+ *    $ curl http://localhost:8888/__health -v
+ *     Returns "ok" if all registered health systems are healthy.
+ *
+ *     OR if same port endpoint health is disabled then:
+ *
+ *    $ curl http://localhost:7777/__admin/ok -v
+ *     Returns "true" if all registered health systems are healthy.
+ *
+ *
+ *     A node is a service, service bundle, queue, or server endpoint that is being monitored.
+ *
+ *     List all service nodes or endpoints
+ *
+ *    $ curl http://localhost:7777/__admin/all-nodes/
+ *
+ *
+ *      List healthy nodes by name:
+ *
+ *    $ curl http://localhost:7777/__admin/healthy-nodes/
+ *
+ *      List complete node information:
+ *
+ *    $ curl http://localhost:7777/__admin/load-nodes/
+ *
+ *
+ *      Show service stats and metrics
+ *
+ *    $ curl http://localhost:8888/__stats/instance
+ * </code>
+ * </pre>
+ */
 @RequestMapping("/todo-service")
-public class TodoService {
+public class TodoServiceImpl implements TodoService {
 
 
     private final Map<String, Todo> todoMap = new TreeMap<>();
 
-    /** Used to manage callbacks and such. */
-    private final Reactor reactor;
+    private final ServiceManagementBundle mgmt;
 
-    /** Stats Collector for KPIs. */
-    private final StatsCollector statsCollector;
-
-    public TodoService(Reactor reactor, StatsCollector statsCollector) {
-        this.reactor = reactor;
-        this.statsCollector = statsCollector;
-
+    public TodoServiceImpl(ServiceManagementBundle mgmt) {
+        this.mgmt = mgmt;
         /** Send stat count i.am.alive every three seconds.  */
-        this.reactor.addRepeatingTask(Duration.ofSeconds(3),
-                () -> statsCollector.increment("todoservice.i.am.alive"));
-
-        this.reactor.addRepeatingTask(Duration.ofSeconds(1), statsCollector::clientProxyFlush);
-    }
-
-
-    @RequestMapping(value = "/todo", method = RequestMethod.POST)
-    public void add(final Callback<Boolean> callback, final Todo todo) {
-
-        /** Send KPI add.called every time the add method gets called. */
-        statsCollector.increment("todoservice.add.called");
-        todoMap.put(todo.getId(), todo);
-        callback.accept(true);
-    }
-
-
-
-    @RequestMapping(value = "/todo", method = RequestMethod.DELETE)
-    public void remove(final Callback<Boolean> callback, final @RequestParam("id") String id) {
-
-        /** Send KPI add.removed every time the remove method gets called. */
-        statsCollector.increment("todoservice.remove.called");
-        Todo remove = todoMap.remove(id);
-        callback.accept(remove!=null);
+        mgmt.reactor().addRepeatingTask(Duration.ofSeconds(3),
+                () -> mgmt.increment("i.am.alive"));
 
     }
 
 
-
-    @RequestMapping(value = "/todo", method = RequestMethod.GET)
-    public void list(final Callback<ArrayList<Todo>> callback) {
-
-        /** Send KPI add.list every time the list method gets called. */
-        statsCollector.increment("todoservice.list.called");
-
-        callback.accept(new ArrayList<>(todoMap.values()));
+    @Override
+    @POST(value = "/todo")
+    public Promise<Boolean> addTodo(final Todo todo) {
+        return invokablePromise(promise -> {
+            /** Send KPI addTodo called every time the addTodo method gets called. */
+            mgmt.increment("addTodo.called");
+            todoMap.put(todo.getId(), todo);
+            promise.accept(true);
+        });
     }
 
 
-    @QueueCallback({EMPTY, IDLE, LIMIT})
-    public void process() {
-        reactor.process();
+    @Override
+    @DELETE(value = "/todo")
+    public final Promise<Boolean> removeTodo(final @RequestParam("id") String id) {
+        return invokablePromise(promise -> {
+            /** Send KPI addTodo.removed every time the removeTodo method gets called. */
+            mgmt.increment("removeTodo.called");
+            todoMap.remove(id);
+            promise.accept(true);
+        });
+    }
+
+
+    @Override
+    @GET(value = "/todo", method = RequestMethod.GET)
+    public final Promise<ArrayList<Todo>> listTodos() {
+        return invokablePromise(promise -> {
+            /** Send KPI addTodo.listTodos every time the listTodos method gets called. */
+            mgmt.increment("listTodos.called");
+            promise.accept(new ArrayList<>(todoMap.values()));
+        });
     }
 
 
@@ -386,41 +475,41 @@ package com.mammatustech.todo;
 
 
 import io.advantageous.qbit.admin.ManagedServiceBuilder;
-import io.advantageous.qbit.service.stats.StatsCollector;
-import io.advantageous.reakt.reactor.Reactor;
+import io.advantageous.qbit.admin.ServiceManagementBundle;
 
 import java.net.URI;
-import java.time.Duration;
-import java.util.Objects;
+
+import static io.advantageous.qbit.admin.ManagedServiceBuilder.managedServiceBuilder;
+import static io.advantageous.qbit.admin.ServiceManagementBundleBuilder.serviceManagementBundleBuilder;
 
 public class TodoServiceMain {
 
 
     public static void main(final String... args) throws Exception {
 
-        //To test locally use https://hub.docker.com/r/samuelebistoletti/docker-statsd-influxdb-grafana/
-        final URI statsdURI = URI.create("udp://192.168.99.100:8125");
-
-        //For timer
-        final Reactor reactor = Reactor.reactor();
 
 
         /* Create the ManagedServiceBuilder which manages a clean shutdown, health, stats, etc. */
-        final ManagedServiceBuilder managedServiceBuilder =
-                ManagedServiceBuilder.managedServiceBuilder()
-                        .setRootURI("/v1") //Defaults to services
-                        .setPort(8888); //Defaults to 8080 or environment variable PORT
+        final ManagedServiceBuilder managedServiceBuilder = managedServiceBuilder()
+                .setRootURI("/v1") //Defaults to services
+                .setPort(8888); //Defaults to 8080 or environment variable PORT
 
-        enableStatsD(managedServiceBuilder, statsdURI);
+        managedServiceBuilder.enableStatsD(URI.create("udp://192.168.99.100:8125"));
+        managedServiceBuilder.getContextMetaBuilder().setTitle("TodoMicroService");
 
-        StatsCollector statsCollector = managedServiceBuilder.createStatsCollector();
+        /** Create the management bundle for this service. */
+        final ServiceManagementBundle serviceManagementBundle =
+                serviceManagementBundleBuilder().setServiceName("TodoServiceImpl")
+                        .setManagedServiceBuilder(managedServiceBuilder).build();
 
-
+        final TodoService todoService = new TodoServiceImpl(serviceManagementBundle);
 
         /* Start the service. */
-        managedServiceBuilder.addEndpointService(new TodoService(reactor, statsCollector)) //Register TodoService
-                .getEndpointServerBuilder()
-                .build().startServer();
+        managedServiceBuilder
+                //Register TodoServiceImpl
+                .addEndpointServiceWithServiceManagmentBundle(todoService, serviceManagementBundle)
+                //Build and start the server.
+                .startApplication();
 
         /* Start the admin builder which exposes health end-points and swagger meta data. */
         managedServiceBuilder.getAdminBuilder().build().startServer();
@@ -428,31 +517,119 @@ public class TodoServiceMain {
         System.out.println("Todo Server and Admin Server started");
 
     }
-
-    /**
-     * Enable Stats D.
-     *
-     * @param host statsD host
-     * @param port statsD port
-     */
-    public static void enableStatsD(ManagedServiceBuilder managedServiceBuilder, String host, int port) {
-        if (port < 1) throw new IllegalStateException("StatsD port must be set");
-        Objects.requireNonNull(host, "StatsD Host cannot be null");
-        if (host.isEmpty()) throw new IllegalStateException("StatsD Host name must not be empty");
-        managedServiceBuilder.getStatsDReplicatorBuilder().setHost(host).setPort(port);
-        managedServiceBuilder.setEnableStatsD(true);
-    }
-
-    /**
-     * Enable Stats D.
-     *
-     * @param uri for statsd
-     */
-    public static void enableStatsD(ManagedServiceBuilder managedServiceBuilder, URI uri) {
-        if (!uri.getScheme().equals("udp")) throw new IllegalStateException("Scheme must be udp");
-        enableStatsD(managedServiceBuilder, uri.getHost(), uri.getPort());
-    }
 }
 
 
+```
+
+#### TodoService interface
+```java
+package com.mammatustech.todo;
+
+import io.advantageous.reakt.promise.Promise;
+
+import java.util.ArrayList;
+
+public interface TodoService {
+    Promise<Boolean> addTodo(Todo todo);
+
+    Promise<Boolean> removeTodo(String id);
+
+    Promise<ArrayList<Todo>> listTodos();
+}
+```
+
+#### TodoServiceImplTest that shows how to unit test with Reakt
+```java
+package com.mammatustech.todo;
+
+import io.advantageous.qbit.admin.ManagedServiceBuilder;
+import io.advantageous.qbit.admin.ServiceManagementBundle;
+import io.advantageous.qbit.queue.QueueCallBackHandler;
+import io.advantageous.qbit.service.ServiceBuilder;
+import org.junit.Test;
+
+import java.util.concurrent.TimeUnit;
+
+import static io.advantageous.qbit.admin.ManagedServiceBuilder.managedServiceBuilder;
+import static io.advantageous.qbit.admin.ServiceManagementBundleBuilder.serviceManagementBundleBuilder;
+import static junit.framework.TestCase.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+public class TodoServiceImplTest {
+    @Test
+    public void test() throws Exception {
+        final TodoService todoService = createTodoService();
+
+        final Todo rick = new Todo("foo", "rick", 1L);
+
+        //Add Rick
+        assertTrue(todoService
+                .addTodo(rick)
+                .invokeAsBlockingPromise().get());
+
+
+        //Add Diana
+        assertTrue(todoService
+                .addTodo(new Todo("bar", "diana", 1L))
+                .invokeAsBlockingPromise().get());
+
+        //Remove Rick
+        assertTrue(todoService.removeTodo(rick.getId())
+                .invokeAsBlockingPromise().get());
+
+        //Make sure Diana is in the listTodos
+        assertTrue(todoService.listTodos()
+                .invokeAsBlockingPromise()
+                .get()
+                .stream()
+                .filter(
+                        todo -> todo.getDescription().equals("diana")
+
+                )
+                .findFirst()
+                .isPresent()
+        );
+
+
+        //Make sure Rick is not in the listTodos
+        assertFalse(todoService.listTodos()
+                .invokeAsBlockingPromise()
+                .get()
+                .stream()
+                .filter(
+                        todo -> todo.getDescription().equals("rick")
+
+                )
+                .findFirst()
+                .isPresent()
+        );
+
+    }
+
+    private TodoService createTodoService() {
+    /* Create the ManagedServiceBuilder which manages a clean shutdown, health, stats, etc. */
+        final ManagedServiceBuilder managedServiceBuilder = managedServiceBuilder(); //Defaults to 8080 or environment variable PORT
+
+
+        /** Create the management bundle for this service. */
+        final ServiceManagementBundle serviceManagementBundle =
+                serviceManagementBundleBuilder().setServiceName("TodoService")
+                        .setManagedServiceBuilder(managedServiceBuilder).build();
+
+        final TodoService todoServiceImpl = new TodoServiceImpl(serviceManagementBundle);
+
+
+        return ServiceBuilder.serviceBuilder().setServiceObject(todoServiceImpl).addQueueCallbackHandler(
+                new QueueCallBackHandler() {
+                    @Override
+                    public void queueProcess() {
+                        serviceManagementBundle.process();
+                    }
+                })
+                .buildAndStartAll()
+                .createProxyWithAutoFlush(TodoService.class, 50, TimeUnit.MILLISECONDS);
+
+    }
+}
 ```
